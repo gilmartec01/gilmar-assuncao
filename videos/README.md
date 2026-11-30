@@ -24,11 +24,20 @@ Os dois vídeos originais (cerca de 23s no total) foram condensados em 10s:
 | 5,5–7,3s | Robô e apresentador. "MONITORAMENTO INTELIGENTE / Tecnologia que protege" | parte 2, 7,3–9,6s |
 | 7,3–10s | Robô final, sem a tarja branca. "INTELIGÊNCIA QUE IMPORTA" e a barra "PEÇA SEU ORÇAMENTO ▼" | parte 2, 10–12,9s |
 
+## Anúncio 3: mobilidade elétrica SunMobi (`saida/anuncio3_mobilidade.mp4`)
+
+| Tempo | Cena |
+|---|---|
+| 0–2s | **SUNMOBI MOTORS**: scooter prata no showroom, com o painel SunMobi ao fundo. "MOBILIDADE ELÉTRICA / Mais liberdade e economia" |
+| 2–4,6s | **SCOOTERS E MOTOS**: cortes rápidos (scooter retrô, chopper, scooter branca). "100% ELÉTRICAS / Silenciosas e econômicas" |
+| 4,6–7s | **PRONTA ENTREGA**: os 4 triciclos em cortes rápidos (recortados do anúncio dos triciclos). "TRICICLOS ELÉTRICOS / Diversão garantida" |
+| 7–10s | **SUNMOBI**: scooter retrô de frente. "VENHA ESCOLHER O SEU EM MIRASSOL" e a barra "CHAME NO WHATSAPP ▼" |
+
 ## Como fazer os próximos anúncios
 
 1. Coloque as fotos e os vídeos em `midia/`.
 2. Em `anuncios.json`, copie o bloco do anúncio 1, troque o `id`, as mídias e os textos. As durações das cenas (`dur`) devem somar 10.
-   - Tipos de cena: `foto`, `video` e `antes_depois`.
+   - Tipos de cena: `foto`, `video`, `antes_depois` e `galeria` (várias fotos em `midias`, em cortes rápidos com flash).
    - `etiqueta` e `cor_etiqueta` (`laranja`, `vermelho`, `verde`), `titulo`, `subtitulo`, `cta` (barra laranja de chamada).
    - `foco_y` (0 = topo, 1 = base): qual parte da foto aparece. `zoom`: [início, fim].
    - `brilhos`: lista de [x, y, segundo] com estrelas de brilho.

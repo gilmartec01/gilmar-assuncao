@@ -316,8 +316,18 @@ class Cena:
                                  cfg.get("foco_y_depois", foco))
             self.alca = alca_divisoria()
             self.tag_antes = etiqueta(cfg.get("etiqueta_antes", "Antes"), CORES["vermelho"])
+        elif tipo == "galeria":
+            # varias fotos em cortes rapidos; cada item pode ser "arquivo" ou
+            # {"arquivo": ..., "foco_y": ..., "foco_x": ...}
+            self.fotos = []
+            for m in cfg["midias"]:
+                m = m if isinstance(m, dict) else {"arquivo": m}
+                self.fotos.append(cobrir(Image.open(os.path.join(BASE, m["arquivo"])),
+                                         m.get("foco_y", foco), m.get("foco_x", 0.5)))
         else:
-            self.foto = cobrir(Image.open(os.path.join(BASE, cfg["midia"])), foco)
+            self.foto = cobrir(Image.open(os.path.join(BASE, cfg["midia"])), foco,
+                               cfg.get("foco_x", 0.5))
+        self._flash = 0.0
         cor = CORES.get(cfg.get("cor_etiqueta", "laranja"), LARANJA)
         self.tag = etiqueta(cfg["etiqueta"], cor) if cfg.get("etiqueta") else None
         self.titulo = bloco_texto(cfg["titulo"].upper(), F_TITULO, 76, 680, 2,
@@ -348,11 +358,27 @@ class Cena:
             self._x_div = x
             self._pv = pv
             return a
+        if tipo == "galeria":
+            pre = TRANS if self.inicio > 0 else 0
+            vis = self.dur + pre
+            n = len(self.fotos)
+            seg = vis / n
+            pos = clamp(tl + pre, 0, vis - 1e-6)
+            k = int(pos / seg)
+            pk = (pos - k * seg) / seg
+            zk = self.zoom[0] + (self.zoom[1] - self.zoom[0]) * pk
+            # flash branco rapido em cada corte (menos no primeiro)
+            dt = pos - k * seg
+            self._flash = (1 - clamp(dt / 0.14)) * 0.55 if k > 0 else 0.0
+            return enquadrar(self.fotos[k], zk)
         return enquadrar(self.foto, z)
 
     def render(self, tl, sombra):
         win = self.fundo(tl)
         tipo = self.cfg["tipo"]
+        if self._flash > 0.01:
+            win.alpha_composite(Image.new("RGBA", (WIN_W, WIN_H),
+                                          (255, 255, 255, int(255 * self._flash))))
 
         if tipo == "antes_depois" and 0 < self._pv < 1:
             x = self._x_div

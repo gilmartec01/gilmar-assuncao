@@ -189,5 +189,92 @@
         "cta": "Peça seu orçamento"
       }
     ]
+  },
+  {
+    "id": "anuncio3_mobilidade",
+    "tempos_previa": [
+      1.4,
+      3.0,
+      5.5,
+      8.8
+    ],
+    "cenas": [
+      {
+        "tipo": "foto",
+        "midia": "midia/mobi_scooter_prata.jpg",
+        "dur": 2.0,
+        "foco_y": 0.5,
+        "zoom": [
+          1.14,
+          1.0
+        ],
+        "etiqueta": "SunMobi Motors",
+        "titulo": "Mobilidade elétrica",
+        "subtitulo": "Mais liberdade e economia"
+      },
+      {
+        "tipo": "galeria",
+        "dur": 2.6,
+        "zoom": [
+          1.0,
+          1.08
+        ],
+        "midias": [
+          {
+            "arquivo": "midia/mobi_retro_lado.jpg",
+            "foco_x": 0.5
+          },
+          {
+            "arquivo": "midia/mobi_chopper.jpg",
+            "foco_y": 0.62
+          },
+          {
+            "arquivo": "midia/mobi_scooter_branca.jpg",
+            "foco_y": 0.62
+          }
+        ],
+        "etiqueta": "Scooters e motos",
+        "titulo": "100% elétricas",
+        "subtitulo": "Silenciosas e econômicas"
+      },
+      {
+        "tipo": "galeria",
+        "dur": 2.4,
+        "zoom": [
+          1.0,
+          1.08
+        ],
+        "midias": [
+          "midia/mobi_triciclo1.jpg",
+          "midia/mobi_triciclo2.jpg",
+          "midia/mobi_triciclo3.jpg",
+          "midia/mobi_triciclo4.jpg"
+        ],
+        "etiqueta": "Pronta entrega",
+        "cor_etiqueta": "vermelho",
+        "titulo": "Triciclos elétricos",
+        "subtitulo": "Diversão garantida"
+      },
+      {
+        "tipo": "foto",
+        "midia": "midia/mobi_retro_frente.jpg",
+        "dur": 3.0,
+        "foco_y": 0.5,
+        "zoom": [
+          1.0,
+          1.08
+        ],
+        "etiqueta": "SunMobi",
+        "titulo": "Venha escolher\no seu em Mirassol",
+        "cta": "Chame no WhatsApp",
+        "brilhos": [
+          [
+            0.5,
+            0.4,
+            0.4
+          ]
+        ]
+      }
+    ]
   }
 ]
