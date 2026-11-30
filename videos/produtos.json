@@ -1,0 +1,31 @@
+[
+  {
+    "id": "produto1",
+    "categoria": "Oferta",
+    "nome": "Nome do Produto 1",
+    "descricao": "Frase curta sobre o produto",
+    "preco": "R$ 199,90",
+    "preco_de": "R$ 249,90",
+    "imagem": "produtos/produto1.png",
+    "cta": "Chame no WhatsApp"
+  },
+  {
+    "id": "produto2",
+    "categoria": "Lançamento",
+    "nome": "Nome do Produto 2",
+    "descricao": "Frase curta sobre o produto",
+    "preco": "R$ 89,90",
+    "imagem": "produtos/produto2.png",
+    "cta": "Chame no WhatsApp"
+  },
+  {
+    "id": "produto3",
+    "categoria": "Mais vendido",
+    "nome": "Nome do Produto 3",
+    "descricao": "Frase curta sobre o produto",
+    "preco": "R$ 1.299",
+    "prefixo_preco": "a partir de",
+    "imagem": "produtos/produto3.png",
+    "cta": "Chame no WhatsApp"
+  }
+]
