@@ -257,25 +257,35 @@ def enquadrar(base, z):
     return base.resize((WIN_W, WIN_H), Image.BICUBIC, box=box).convert("RGBA")
 
 
-def ler_video(caminho, dur_alvo, foco_y=0.5):
-    """Decodifica o video ja recortado/escalado e esticado para dur_alvo segundos."""
+def ler_video(caminho, dur_alvo, foco_y=0.5, trecho=None, recorte=None, foco_x=0.5):
+    """Decodifica o video ja recortado/escalado e esticado para dur_alvo segundos.
+
+    trecho:  [inicio, fim] em segundos do video original (padrao: video todo)
+    recorte: [x0, y0, x1, y1] em fracoes (0-1) da imagem original, para usar so
+             uma parte dela (ex: tirar textos ou tarjas do video original)
+    """
     info = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
                            "-show_entries", "stream=width,height:format=duration",
                            "-of", "json", caminho], capture_output=True, text=True, check=True)
     js = json.loads(info.stdout)
     vw, vh = js["streams"][0]["width"], js["streams"][0]["height"]
-    dur = float(js["format"]["duration"])
+    t0, t1 = trecho if trecho else (0.0, float(js["format"]["duration"]))
+    rx0, ry0, rx1, ry1 = recorte if recorte else (0, 0, 1, 1)
+    ax, ay = rx0 * vw, ry0 * vh
+    aw, ah = (rx1 - rx0) * vw, (ry1 - ry0) * vh
     alvo = WIN_W / WIN_H
-    if vw / vh > alvo:
-        cw, ch = int(vh * alvo) // 2 * 2, vh
-        x0, y0 = (vw - cw) // 2, 0
+    if aw / ah > alvo:
+        cw, ch = int(ah * alvo) // 2 * 2, int(ah) // 2 * 2
+        x0 = int(ax + clamp(foco_x * aw - cw / 2, 0, aw - cw))
+        y0 = int(ay)
     else:
-        cw, ch = vw, int(vw / alvo) // 2 * 2
-        x0, y0 = 0, int(clamp(foco_y * vh - ch / 2, 0, vh - ch))
+        cw, ch = int(aw) // 2 * 2, int(aw / alvo) // 2 * 2
+        x0 = int(ax)
+        y0 = int(ay + clamp(foco_y * ah - ch / 2, 0, ah - ch))
     fw, fh = int(WIN_W * ZMAX), int(WIN_H * ZMAX)
-    fator = dur_alvo / dur
-    vf = (f"setpts={fator:.4f}*PTS,fps={FPS},crop={cw}:{ch}:{x0}:{y0},"
-          f"scale={fw}:{fh}:flags=lanczos")
+    fator = dur_alvo / (t1 - t0)
+    vf = (f"trim=start={t0}:end={t1},setpts=PTS-STARTPTS,setpts={fator:.4f}*PTS,"
+          f"fps={FPS},crop={cw}:{ch}:{x0}:{y0},scale={fw}:{fh}:flags=lanczos")
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", caminho, "-an", "-vf", vf,
                           "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                          capture_output=True, check=True).stdout
@@ -296,7 +306,9 @@ class Cena:
         self.zoom = cfg.get("zoom", [1.0, 1.1])
         if tipo == "video":
             visivel = self.dur + (TRANS if inicio > 0 else 0)
-            self.quadros = ler_video(os.path.join(BASE, cfg["midia"]), visivel, foco)
+            self.quadros = ler_video(os.path.join(BASE, cfg["midia"]), visivel, foco,
+                                     cfg.get("trecho"), cfg.get("recorte"),
+                                     cfg.get("foco_x", 0.5))
         elif tipo == "antes_depois":
             self.antes = cobrir(Image.open(os.path.join(BASE, cfg["antes"])),
                                 cfg.get("foco_y_antes", foco))
@@ -361,7 +373,11 @@ class Cena:
             est = escalar(self.estrela, 0.4 + 0.8 * pulso).rotate(fase * 40, resample=Image.BICUBIC)
             colar(win, est, bx * WIN_W - est.width / 2, by * WIN_H - est.height / 2, clamp(pulso + 0.1))
 
-        win.alpha_composite(sombra)
+        if self.cfg.get("escurecer", True):
+            win.alpha_composite(sombra)
+        else:
+            # so escurece o topo (etiqueta); o resto do video fica limpo
+            win.alpha_composite(sombra.crop((0, 0, WIN_W, 170)), (0, 0))
 
         # etiquetas
         if self.tag is not None:
@@ -376,6 +392,12 @@ class Cena:
 
         # titulo e subtitulo
         y = 548 if self.cta is not None else 566
+        if "centro_titulo_y" in self.cfg and self.titulo is not None:
+            # titulo centralizado numa altura especifica, com tarja escura atras
+            y = self.cfg["centro_titulo_y"] - self.titulo.height / 2
+            p = ease_out_cubic(prog(tl, 0.1, 0.4))
+            tarja = Image.new("RGBA", (WIN_W, int(self.titulo.height - 12)), FUNDO + (175,))
+            colar(win, tarja, 0, y + 6, p)
         if self.titulo is not None:
             p = ease_out_cubic(prog(tl, 0.2, 0.5))
             colar(win, self.titulo, WIN_W / 2 - self.titulo.width / 2, y + (1 - p) * 70, p)

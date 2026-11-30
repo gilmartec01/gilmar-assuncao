@@ -7,7 +7,10 @@
         "midia": "midia/placa_suja.jpg",
         "dur": 2.5,
         "foco_y": 0.55,
-        "zoom": [1.0, 1.12],
+        "zoom": [
+          1.0,
+          1.12
+        ],
         "etiqueta": "Antes",
         "cor_etiqueta": "vermelho",
         "titulo": "Placa suja?",
@@ -18,7 +21,10 @@
         "midia": "midia/limpeza.mov",
         "dur": 2.5,
         "foco_y": 0.42,
-        "zoom": [1.0, 1.08],
+        "zoom": [
+          1.0,
+          1.08
+        ],
         "etiqueta": "Nosso serviço",
         "titulo": "Limpeza profissional",
         "subtitulo": "Equipamento especializado"
@@ -30,24 +36,157 @@
         "dur": 2.3,
         "foco_y_antes": 0.55,
         "foco_y_depois": 0.68,
-        "zoom": [1.1, 1.0],
-        "varredura": [0.3, 1.2],
+        "zoom": [
+          1.1,
+          1.0
+        ],
+        "varredura": [
+          0.3,
+          1.2
+        ],
         "etiqueta": "Depois",
         "cor_etiqueta": "verde",
         "titulo": "Placa limpa",
         "subtitulo": "Mais energia, mais economia",
-        "brilhos": [[0.30, 0.42, 0.9], [0.62, 0.30, 1.25], [0.48, 0.55, 1.55]]
+        "brilhos": [
+          [
+            0.3,
+            0.42,
+            0.9
+          ],
+          [
+            0.62,
+            0.3,
+            1.25
+          ],
+          [
+            0.48,
+            0.55,
+            1.55
+          ]
+        ]
       },
       {
         "tipo": "foto",
         "midia": "midia/sistema_limpo.jpg",
         "dur": 2.7,
         "foco_y": 0.6,
-        "zoom": [1.12, 1.0],
+        "zoom": [
+          1.12,
+          1.0
+        ],
         "etiqueta": "SunSafe",
         "titulo": "Limpeza de\nplacas solares",
         "cta": "Peça seu orçamento",
-        "brilhos": [[0.72, 0.36, 0.5], [0.28, 0.40, 0.8]]
+        "brilhos": [
+          [
+            0.72,
+            0.36,
+            0.5
+          ],
+          [
+            0.28,
+            0.4,
+            0.8
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "anuncio2_camera_ia",
+    "tempos_previa": [
+      1.6,
+      4.0,
+      6.6,
+      9.0
+    ],
+    "cenas": [
+      {
+        "tipo": "video",
+        "midia": "midia/camera_ia_parte1.mov",
+        "trecho": [
+          0.0,
+          2.6
+        ],
+        "dur": 2.3,
+        "foco_y": 0.42,
+        "zoom": [
+          1.0,
+          1.08
+        ],
+        "etiqueta": "Novidade",
+        "titulo": "Câmera com IA",
+        "subtitulo": "Segurança inteligente SunSafe"
+      },
+      {
+        "tipo": "video",
+        "midia": "midia/camera_ia_parte2.mov",
+        "trecho": [
+          1.0,
+          5.8
+        ],
+        "dur": 3.2,
+        "recorte": [
+          0,
+          0.22,
+          1,
+          0.785
+        ],
+        "zoom": [
+          1.0,
+          1.06
+        ],
+        "etiqueta": "Câmera com IA",
+        "cor_etiqueta": "vermelho",
+        "titulo": "Ela trabalha\nenquanto você dorme",
+        "escurecer": false,
+        "centro_titulo_y": 488
+      },
+      {
+        "tipo": "video",
+        "midia": "midia/camera_ia_parte2.mov",
+        "trecho": [
+          7.3,
+          9.6
+        ],
+        "dur": 1.8,
+        "recorte": [
+          0,
+          0.235,
+          1,
+          0.765
+        ],
+        "foco_x": 0.46,
+        "zoom": [
+          1.0,
+          1.06
+        ],
+        "etiqueta": "SunSafe",
+        "titulo": "Monitoramento inteligente",
+        "subtitulo": "Tecnologia que protege"
+      },
+      {
+        "tipo": "video",
+        "midia": "midia/camera_ia_parte2.mov",
+        "trecho": [
+          10.0,
+          12.9
+        ],
+        "dur": 2.7,
+        "recorte": [
+          0,
+          0.155,
+          1,
+          0.6
+        ],
+        "zoom": [
+          1.0,
+          1.05
+        ],
+        "etiqueta": "SunSafe",
+        "titulo": "Inteligência\nque importa",
+        "cta": "Peça seu orçamento"
       }
     ]
   }

@@ -13,6 +13,17 @@ Vídeos de 10 segundos em 768×1154 (MP4/H.264, 30 fps, sem áudio). Todos usam 
 
 A faixa laranja abre o vídeo em 0s e fecha em 10s, para o loop no painel ficar contínuo.
 
+## Anúncio 2: câmera com IA (`saida/anuncio2_camera_ia.mp4`)
+
+Os dois vídeos originais (cerca de 23s no total) foram condensados em 10s:
+
+| Tempo | Cena | Trecho usado |
+|---|---|---|
+| 0–2,3s | **NOVIDADE**: robô da SunSafe. "CÂMERA COM IA / Segurança inteligente SunSafe" | parte 1, 0–2,6s |
+| 2,3–5,5s | **CÂMERA COM IA**: as duas câmeras, sem o título original. "ELA TRABALHA ENQUANTO VOCÊ DORME" na linha entre elas | parte 2, 1–5,8s (cerca de 1,4× mais rápido) |
+| 5,5–7,3s | Robô e apresentador. "MONITORAMENTO INTELIGENTE / Tecnologia que protege" | parte 2, 7,3–9,6s |
+| 7,3–10s | Robô final, sem a tarja branca. "INTELIGÊNCIA QUE IMPORTA" e a barra "PEÇA SEU ORÇAMENTO ▼" | parte 2, 10–12,9s |
+
 ## Como fazer os próximos anúncios
 
 1. Coloque as fotos e os vídeos em `midia/`.
@@ -21,6 +32,8 @@ A faixa laranja abre o vídeo em 0s e fecha em 10s, para o loop no painel ficar 
    - `etiqueta` e `cor_etiqueta` (`laranja`, `vermelho`, `verde`), `titulo`, `subtitulo`, `cta` (barra laranja de chamada).
    - `foco_y` (0 = topo, 1 = base): qual parte da foto aparece. `zoom`: [início, fim].
    - `brilhos`: lista de [x, y, segundo] com estrelas de brilho.
+   - Vídeo: `trecho` [início, fim] em segundos do vídeo original. `recorte` [x0, y0, x1, y1] em frações (0–1), para usar só parte da imagem (ex: tirar tarjas e textos do vídeo original). O trecho é acelerado ou desacelerado para caber na duração da cena.
+   - `escurecer: false` deixa o vídeo sem a sombra escura embaixo. `centro_titulo_y` põe o título numa altura específica, com uma tarja escura atrás.
 3. Gere os vídeos:
 
 ```bash
