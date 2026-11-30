@@ -1,0 +1,54 @@
+[
+  {
+    "id": "anuncio1_limpeza_placas",
+    "cenas": [
+      {
+        "tipo": "foto",
+        "midia": "midia/placa_suja.jpg",
+        "dur": 2.5,
+        "foco_y": 0.55,
+        "zoom": [1.0, 1.12],
+        "etiqueta": "Antes",
+        "cor_etiqueta": "vermelho",
+        "titulo": "Placa suja?",
+        "subtitulo": "Sujeira reduz a geração de energia"
+      },
+      {
+        "tipo": "video",
+        "midia": "midia/limpeza.mov",
+        "dur": 2.5,
+        "foco_y": 0.42,
+        "zoom": [1.0, 1.08],
+        "etiqueta": "Nosso serviço",
+        "titulo": "Limpeza profissional",
+        "subtitulo": "Equipamento especializado"
+      },
+      {
+        "tipo": "antes_depois",
+        "antes": "midia/placa_suja.jpg",
+        "depois": "midia/placa_limpa.jpg",
+        "dur": 2.3,
+        "foco_y_antes": 0.55,
+        "foco_y_depois": 0.68,
+        "zoom": [1.1, 1.0],
+        "varredura": [0.3, 1.2],
+        "etiqueta": "Depois",
+        "cor_etiqueta": "verde",
+        "titulo": "Placa limpa",
+        "subtitulo": "Mais energia, mais economia",
+        "brilhos": [[0.30, 0.42, 0.9], [0.62, 0.30, 1.25], [0.48, 0.55, 1.55]]
+      },
+      {
+        "tipo": "foto",
+        "midia": "midia/sistema_limpo.jpg",
+        "dur": 2.7,
+        "foco_y": 0.6,
+        "zoom": [1.12, 1.0],
+        "etiqueta": "SunSafe",
+        "titulo": "Limpeza de\nplacas solares",
+        "cta": "Peça seu orçamento",
+        "brilhos": [[0.72, 0.36, 0.5], [0.28, 0.40, 0.8]]
+      }
+    ]
+  }
+]
