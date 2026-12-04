@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""Monta o comercial de 30 s da SunSafe (1920x1080, 29,97 fps).
+
+Uso: python3 editar.py   (dentro de comercial-sunsafe/)
+Entrada: original/IMG_9531.mov (nunca alterado)  Saida: comercial_30s_v1.mp4
+"""
+import json, math, re, subprocess, sys
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+# ---------------------------------------------------------------- textos
+IA_CAMERAS = "Sexta-Feira"
+IA_USINAS = "Aurora"
+IA_ATENDIMENTO = "Call Center"      # como e dito no video; trocar se houver apelido
+WHATSAPP = "[NÚMERO]"
+SITE = "[SITE]"
+GANCHO = "Sua empresa já tem uma IA trabalhando?"
+
+SRC = "original/IMG_9531.mov"
+OUT = "comercial_30s_v1.mp4"
+W, H, FPS = 1920, 1080, 30000 / 1001
+N_GANCHO, N_FINAL, N_TOTAL = 90, 120, 899          # quadros (899 = 29,997 s)
+N_CORPO = N_TOTAL - N_GANCHO - N_FINAL              # 689
+LARANJA = (242, 140, 40)
+SAFE = 0.10
+
+# Trechos mantidos do original (s). Os intervalos entre eles sao pausas cortadas.
+KEEP = [(0.55, 4.60), (5.00, 9.78), (10.08, 12.22), (12.52, 17.27),
+        (17.57, 19.20), (19.45, 20.55), (20.90, 25.45)]
+
+# Legendas (tempo no original, texto corrigido)
+LEGENDAS = [
+    (0.62, 2.50, "E se a inteligência artificial"),
+    (2.50, 4.60, "pudesse ajudar você nos seus processos?"),
+    (5.34, 7.58, "Essa aqui cuida de toda a parte de câmeras"),
+    (7.58, 9.78, "da empresa e nos avisa quando uma para."),
+    (10.20, 12.22, "Essa cuida das usinas fotovoltaicas,"),
+    (12.58, 15.00, f"e a queridinha, a nossa {IA_ATENDIMENTO},"),
+    (15.38, 17.27, "que cuida de todo o atendimento humano."),
+    (17.64, 19.20, "Tudo isso conectado por um cara só:"),
+    (19.62, 20.55, "o nosso Jarvis."),
+    (21.00, 23.28, "E aí, como eu posso ajudar"),
+    (23.28, 25.40, "a sua empresa a destravar na IA?"),
+]
+CARTOES = [
+    (5.40, 9.75, IA_CAMERAS, "monitora suas câmeras 24h e avisa na hora se uma parar"),
+    (10.24, 12.50, IA_USINAS, "acompanha a geração das usinas solares"),
+    (12.75, 17.25, IA_ATENDIMENTO, "atende seus clientes a qualquer hora"),
+]
+JARVIS_INI, JARVIS_NOME, JARVIS_FIM = 17.68, 19.66, 21.80
+
+FD = "/usr/share/fonts/opentype/inter/"
+def font(nome, tam):
+    return ImageFont.truetype(FD + nome + ".otf", tam)
+
+# ---------------------------------------------------------------- tempo
+T0 = N_GANCHO / FPS
+def mapa(t):
+    """tempo no original -> tempo no comercial"""
+    acc = 0.0
+    for a, b in KEEP:
+        if t <= a:
+            break
+        acc += min(t, b) - a
+    return T0 + acc
+
+def ease(x):
+    x = max(0.0, min(1.0, x))
+    return 1 - (1 - x) ** 3
+
+def com_alpha(img, k):
+    if k >= 0.999:
+        return img
+    im = img.copy()
+    im.putalpha(im.getchannel("A").point(lambda v: int(v * k)))
+    return im
+
+# ---------------------------------------------------------------- artes
+def arte_legenda(txt):
+    f = font("Inter-ExtraBold", 56)
+    im = Image.new("RGBA", (W, 100), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.text((W // 2, 50), txt, font=f, fill="white", anchor="mm",
+           stroke_width=6, stroke_fill="black")
+    return im
+
+def arte_cartao(nome, desc):
+    fn, fd_ = font("Inter-ExtraBold", 48), font("Inter-Medium", 37)
+    tmp = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    wt = max(tmp.textlength(nome, font=fn), tmp.textlength(desc, font=fd_))
+    cw, ch = int(wt) + 2 * 48, 150
+    im = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((2, 2, cw - 3, ch - 3), 20, fill=(12, 14, 20, 205),
+                        outline=LARANJA + (255,), width=4)
+    d.text((48, 46), nome, font=fn, fill=LARANJA, anchor="lm")
+    d.text((48, 104), desc, font=fd_, fill="white", anchor="lm")
+    return im
+
+def arte_pilula(nome):
+    f = font("Inter-ExtraBold", 46)
+    tw = int(ImageDraw.Draw(Image.new("RGBA", (10, 10))).textlength(nome, font=f))
+    pw, ph = tw + 80, 92
+    im = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((2, 2, pw - 3, ph - 3), 46, fill=(12, 14, 20, 235),
+                        outline=LARANJA + (255,), width=4)
+    d.text((pw // 2, ph // 2), nome, font=f, fill="white", anchor="mm")
+    return im
+
+def arte_brilho(tam=900):
+    im = Image.new("RGBA", (tam, tam), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((tam * .25, tam * .25, tam * .75, tam * .75), fill=LARANJA + (150,))
+    return im.filter(ImageFilter.GaussianBlur(tam * 0.09))
+
+BRILHO = arte_brilho()
+LEG = [(mapa(a), mapa(b), arte_legenda(t)) for a, b, t in LEGENDAS]
+CART = [(mapa(a), mapa(b), arte_cartao(n, d)) for a, b, n, d in CARTOES]
+PIL = [arte_pilula(n) for n in (IA_CAMERAS, IA_USINAS, IA_ATENDIMENTO)]
+J0, J1, J2 = mapa(JARVIS_INI), mapa(JARVIS_NOME), mapa(JARVIS_FIM)
+TFINAL = (N_GANCHO + N_CORPO) / FPS
+
+def quadro_gancho(t):
+    im = Image.new("RGBA", (W, H), (9, 11, 16, 255))
+    cx, cy = W // 2, 420
+    liga = ease(t / 0.5)
+    pulso = 1 + 0.09 * math.sin(2 * math.pi * 1.3 * t)
+    # brilho
+    g = int(760 * liga * (0.9 + 0.25 * (pulso - 1) / 0.09 * 0.5 + 0.1))
+    if g > 4:
+        im.alpha_composite(BRILHO.resize((g, g)), (cx - g // 2, cy - g // 2))
+    d = ImageDraw.Draw(im, "RGBA")
+    # aneis que se expandem
+    for k in range(3):
+        ph = (t * 0.75 + k / 3) % 1.0
+        r = 100 + 190 * ph
+        a = int(170 * (1 - ph) * liga)
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=LARANJA + (a,), width=4)
+    r = 96 * liga * pulso
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=LARANJA + (255,))
+    r2 = r * 0.42
+    d.ellipse((cx - r2, cy - r2, cx + r2, cy + r2), fill=(255, 214, 160, 255))
+    # texto letra por letra
+    f = font("Inter-Bold", 70)
+    n = int(max(0, min(len(GANCHO), (t - 0.45) / 1.75 * len(GANCHO))))
+    x0 = W / 2 - d.textlength(GANCHO, font=f) / 2
+    if n:
+        d.text((x0, 740), GANCHO[:n], font=f, fill="white", anchor="lm")
+    if n < len(GANCHO) or int(t * 4) % 2 == 0:
+        xc = x0 + d.textlength(GANCHO[:n], font=f) + 6
+        d.rectangle((xc, 708, xc + 5, 772), fill=LARANJA + (255,))
+    return im
+
+def quadro_final(t):
+    im = Image.new("RGBA", (W, H), (255, 255, 255, 255))
+    d = ImageDraw.Draw(im, "RGBA")
+    k = ease(t / 0.45)
+    f = font("Inter-Black", 230)
+    w1, w2 = d.textlength("Sun", font=f), d.textlength("Safe", font=f)
+    x = W / 2 - (w1 + w2) / 2
+    y = 400 + 30 * (1 - k)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dl = ImageDraw.Draw(lay)
+    dl.text((x, y), "Sun", font=f, fill=(0, 0, 0, 255), anchor="lm")
+    dl.text((x + w1, y), "Safe", font=f, fill=LARANJA + (255,), anchor="lm")
+    im.alpha_composite(com_alpha(lay, k))
+    k2 = ease((t - 0.35) / 0.45)
+    if k2 > 0:
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        dl = ImageDraw.Draw(lay)
+        lw = 420 * k2
+        dl.rectangle((W / 2 - lw, 560, W / 2 + lw, 566), fill=LARANJA + (255,))
+        fr, fv = font("Inter-Medium", 54), font("Inter-Bold", 62)
+        rot = "WhatsApp  "
+        tw = dl.textlength(rot, font=fr) + dl.textlength(WHATSAPP, font=fv)
+        xx = W / 2 - tw / 2
+        dl.text((xx, 670), rot, font=fr, fill=(70, 70, 70, 255), anchor="lm")
+        dl.text((xx + dl.textlength(rot, font=fr), 670), WHATSAPP, font=fv,
+                fill=(20, 20, 20, 255), anchor="lm")
+        dl.text((W / 2, 780), SITE, font=fv, fill=LARANJA + (255,), anchor="mm")
+        im.alpha_composite(com_alpha(lay, k2))
+    return im
+
+def desenha_jarvis(im, t):
+    k = ease((t - J0) / 0.3) * (1 - ease((t - (J2 - 0.2)) / 0.2))
+    if k <= 0:
+        return
+    lay = Image.new("RGBA", (W, H), (5, 7, 12, 165))
+    d = ImageDraw.Draw(lay, "RGBA")
+    cx, cy, rr = W // 2, 560, 140
+    xs, ytop = (430, 960, 1490), 215
+    prog = ease((t - J0 - 0.2) / max(0.3, (J1 - J0 - 0.3)))
+    for x, p in zip(xs, PIL):
+        y0 = ytop + p.height // 2
+        dx, dy = cx - x, cy - y0
+        dist = math.hypot(dx, dy)
+        fim = (dist - rr - 6) / dist
+        x1, y1 = x + dx * fim * prog, y0 + dy * fim * prog
+        d.line((x, y0, x1, y1), fill=LARANJA + (255,), width=6)
+        d.ellipse((x1 - 9, y1 - 9, x1 + 9, y1 + 9), fill=LARANJA + (255,))
+    for x, p in zip(xs, PIL):
+        lay.alpha_composite(p, (x - p.width // 2, ytop - p.height // 2))
+    kj = ease((t - J1) / 0.3)
+    if kj > 0:
+        pulso = 1 + 0.04 * math.sin(2 * math.pi * 1.5 * (t - J1))
+        g = int(620 * kj * pulso)
+        lay.alpha_composite(com_alpha(BRILHO.resize((g, g)), 0.8),
+                            (cx - g // 2, cy - g // 2))
+        r = rr * (0.6 + 0.4 * kj) * pulso
+        d = ImageDraw.Draw(lay, "RGBA")
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(12, 14, 20, 255),
+                  outline=LARANJA + (255,), width=8)
+        d.text((cx, cy), "JARVIS", font=font("Inter-Black", int(56 * (0.6 + 0.4 * kj))),
+               fill=LARANJA + (255,), anchor="mm")
+    im.alpha_composite(com_alpha(lay, k))
+
+def quadro_corpo(t):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if J0 <= t < J2:
+        desenha_jarvis(im, t)
+    for a, b, c in CART:
+        if a <= t < b:
+            k = ease((t - a) / 0.3) * (1 - ease((t - (b - 0.2)) / 0.2))
+            y = 668 + int(45 * (1 - ease((t - a) / 0.3)))
+            im.alpha_composite(com_alpha(c, k), ((W - c.width) // 2, y))
+    for a, b, l in LEG:
+        if a <= t < b:
+            im.alpha_composite(l, (0, 872))       # texto entre y~895 e ~950
+    return im
+
+def quadro(n):
+    t = n / FPS
+    if n < N_GANCHO:
+        return quadro_gancho(t)
+    if n >= N_GANCHO + N_CORPO:
+        return quadro_final(t - TFINAL)
+    return quadro_corpo(t)
+
+# ---------------------------------------------------------------- audio
+def monta_audio():
+    partes, nomes = [], []
+    for i, (a, b) in enumerate(KEEP):
+        dur = b - a
+        fo = 0.15 if i == len(KEEP) - 1 else 0.008
+        partes.append(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,"
+                      f"afade=t=in:d=0.008,afade=t=out:st={dur - fo:.3f}:d={fo}[a{i}]")
+        nomes.append(f"[a{i}]")
+    fc = ";".join(partes) + ";" + "".join(nomes) + \
+        f"concat=n={len(KEEP)}:v=0:a=1,aresample=48000[a]"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", SRC, "-filter_complex", fc,
+                    "-map", "[a]", "-ac", "2", "-c:a", "pcm_s24le", "work/corpo.wav"], check=True)
+    def mede(arq, extra=""):
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", arq, "-af",
+                            extra + "ebur128=peak=true", "-f", "null", "-"],
+                           capture_output=True, text=True).stderr
+        fim = r[r.rindex("Summary:"):]
+        return (float(re.search(r"I:\s+(-?[\d.]+) LUFS", fim).group(1)),
+                float(re.search(r"Peak:\s+(-?[\d.]+) dBFS", fim).group(1)))
+    i, pk = mede("work/corpo.wav")
+    ganho = -23.0 - i
+    print(f"audio do corpo: {i} LUFS, pico {pk} dBTP -> ganho {ganho:+.2f} dB "
+          f"(pico final {pk + ganho:.1f} dBTP)")
+    lim = ",alimiter=limit=0.794:level=false" if pk + ganho > -2.0 else ""
+    return f"volume={ganho:.2f}dB{lim}"
+
+# ---------------------------------------------------------------- render
+def main():
+    ganho = monta_audio()
+    vs = "".join(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS[v{i}];" for i, (a, b) in enumerate(KEEP))
+    vs += "".join(f"[v{i}]" for i in range(len(KEEP)))
+    dur_total = N_TOTAL / FPS
+    # Se o original fosse vertical, aqui entraria o fundo desfocado; ele e 1920x1080.
+    fc = (vs + f"concat=n={len(KEEP)}:v=1:a=0,fps=30000/1001,scale={W}:{H},setsar=1,"
+          f"trim=end_frame={N_CORPO},setpts=PTS-STARTPTS,"
+          f"tpad=start={N_GANCHO}:stop={N_FINAL}:color=black,format=yuv420p[base];"
+          f"[1:v]format=rgba[ov];[base][ov]overlay=0:0:format=auto,"
+          f"trim=end_frame={N_TOTAL},format=yuv420p[v];"
+          f"[2:a]{ganho},adelay={T0 * 1000:.1f}:all=1,apad,atrim=0:{dur_total:.5f}[a]")
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", SRC,
+           "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", "30000/1001", "-i", "-",
+           "-i", "work/corpo.wav", "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+           "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high",
+           "-level", "4.1", "-pix_fmt", "yuv420p", "-g", "15", "-bf", "2",
+           "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+           "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-ac", "2",
+           "-movflags", "+faststart", "-t", f"{dur_total:.5f}", OUT]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for n in range(N_TOTAL):
+        p.stdin.write(quadro(n).tobytes())
+    p.stdin.close()
+    if p.wait():
+        sys.exit("ffmpeg falhou")
+    tempos = {
+        "gancho": [0, round(T0, 2)],
+        "cartoes": [[n, round(mapa(a), 2), round(mapa(b), 2)] for a, b, n, _ in CARTOES],
+        "jarvis": [round(J0, 2), round(J1, 2), round(J2, 2)],
+        "final": [round(TFINAL, 2), round(dur_total, 3)],
+        "legendas": [[round(mapa(a), 2), round(mapa(b), 2), t] for a, b, t in LEGENDAS],
+    }
+    json.dump(tempos, open("work/tempos.json", "w"), ensure_ascii=False, indent=1)
+    print(json.dumps(tempos, ensure_ascii=False))
+
+if __name__ == "__main__":
+    main()
