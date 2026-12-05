@@ -1,6 +1,6 @@
-# Comercial SunSafe 30 s (v2)
+# Comercial SunSafe 30 s (v3)
 
-Arquivo: `comercial_30s_v2.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não foi alterado; a cópia de trabalho fica em `original/` (fora do Git).
+Arquivo: `comercial_30s_v3.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não foi alterado; a cópia de trabalho fica em `original/` (fora do Git).
 
 ## Formato conferido no arquivo final
 
@@ -17,9 +17,9 @@ Arquivo: `comercial_30s_v2.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não
 |---|---|
 | 0,00–3,00 | Gancho: círculo laranja pulsando e "Sua empresa já tem uma IA trabalhando?" letra por letra |
 | 3,00–25,99 | Vídeo com a fala e as legendas |
-| 7,45–11,80 | Cartão "Sexta-Feira: monitora suas câmeras 24h e avisa na hora se uma parar" |
-| 11,99–13,97 | Cartão "Aurora: acompanha a geração das usinas solares" |
-| 14,20–18,70 | Cartão "Call Center: atende seus clientes a qualquer hora" |
+| 7,45–11,80 | Cartão com ícone animado de câmera "Sexta-Feira: monitora suas câmeras 24h e avisa na hora se uma parar" |
+| 11,99–13,97 | Cartão com ícone animado de painel solar "Aurora: acompanha a geração das usinas solares" |
+| 14,20–18,70 | Cartão com ícone animado de fone "Call Center: atende seus clientes a qualquer hora" |
 | 18,83–22,35 | Os três nomes ligados por linhas laranjas; "JARVIS" entra em 20,56, junto com a fala |
 | 25,99–30,00 | Tela final branca: logo SunSafe, WhatsApp (17) 99140-4040 e www.sunsafe.com.br |
 

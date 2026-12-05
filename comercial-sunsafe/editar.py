@@ -16,7 +16,7 @@ SITE = "www.sunsafe.com.br"
 GANCHO = "Sua empresa já tem uma IA trabalhando?"
 
 SRC = "original/IMG_9531.mov"
-OUT = "comercial_30s_v2.mp4"
+OUT = "comercial_30s_v3.mp4"
 W, H, FPS = 1920, 1080, 30000 / 1001
 N_GANCHO, N_FINAL, N_TOTAL = 90, 120, 899          # quadros (899 = 29,997 s)
 N_CORPO = N_TOTAL - N_GANCHO - N_FINAL              # 689
@@ -42,9 +42,9 @@ LEGENDAS = [
     (23.28, 25.40, "a sua empresa a destravar na IA?"),
 ]
 CARTOES = [
-    (5.40, 9.75, IA_CAMERAS, "monitora suas câmeras 24h e avisa na hora se uma parar"),
-    (10.24, 12.50, IA_USINAS, "acompanha a geração das usinas solares"),
-    (12.75, 17.25, IA_ATENDIMENTO, "atende seus clientes a qualquer hora"),
+    (5.40, 9.75, IA_CAMERAS, "monitora suas câmeras 24h e avisa na hora se uma parar", "camera"),
+    (10.24, 12.50, IA_USINAS, "acompanha a geração das usinas solares", "solar"),
+    (12.75, 17.25, IA_ATENDIMENTO, "atende seus clientes a qualquer hora", "fone"),
 ]
 JARVIS_INI, JARVIS_NOME, JARVIS_FIM = 17.68, 19.66, 21.80
 
@@ -83,17 +83,77 @@ def arte_legenda(txt):
            stroke_width=6, stroke_fill="black")
     return im
 
-def arte_cartao(nome, desc):
+def _icone(tipo):
+    """Icone desenhado em 4x e reduzido para 76 px (traco branco/laranja)."""
+    S = 304
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    B, O, L = (255, 255, 255, 255), LARANJA + (255,), 18
+    if tipo == "camera":
+        d.rounded_rectangle((30, 80, 230, 180), 26, outline=B, width=L)
+        d.ellipse((150, 100, 210, 160), fill=O)
+        d.line((230, 130, 284, 130), fill=B, width=L)
+        d.line((90, 180, 90, 240), fill=B, width=L)
+        d.line((40, 248, 140, 248), fill=B, width=L)
+        d.ellipse((52, 104, 84, 136), fill=B)
+    elif tipo == "solar":
+        d.ellipse((184, 20, 264, 100), fill=O)
+        for k in range(8):
+            an = math.radians(45 * k)
+            d.line((224 + 54 * math.cos(an), 60 + 54 * math.sin(an),
+                    224 + 74 * math.cos(an), 60 + 74 * math.sin(an)), fill=O, width=12)
+        pts = [(70, 130), (250, 130), (284, 270), (20, 270)]
+        d.polygon(pts, fill=(12, 14, 20, 255))
+        d.line(pts + [pts[0]], fill=B, width=L, joint="curve")
+        d.line((160, 130, 152, 270), fill=B, width=12)
+        d.line((115, 130, 86, 270), fill=B, width=12)
+        d.line((205, 130, 218, 270), fill=B, width=12)
+        d.line((46, 200, 266, 200), fill=B, width=12)
+    else:  # atendimento: fone com microfone
+        d.arc((50, 40, 254, 250), 180, 360, fill=B, width=L)
+        d.rounded_rectangle((30, 140, 86, 230), 22, fill=B)
+        d.rounded_rectangle((218, 140, 274, 230), 22, fill=B)
+        d.arc((130, 150, 250, 274), 0, 90, fill=O, width=14)
+        d.rounded_rectangle((140, 256, 200, 290), 16, fill=O)
+    return im.resize((76, 76), Image.LANCZOS)
+
+ICX, ICY, ICR = 90, 75, 54          # centro e raio do icone dentro do cartao
+
+def arte_cartao(nome, desc, tipo):
     fn, fd_ = font("Inter-ExtraBold", 48), font("Inter-Medium", 37)
     tmp = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
     wt = max(tmp.textlength(nome, font=fn), tmp.textlength(desc, font=fd_))
-    cw, ch = int(wt) + 2 * 48, 150
+    tx = ICX + ICR + 34
+    cw, ch = int(wt) + tx + 48, 150
     im = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((2, 2, cw - 3, ch - 3), 20, fill=(12, 14, 20, 205),
                         outline=LARANJA + (255,), width=4)
-    d.text((48, 46), nome, font=fn, fill=LARANJA, anchor="lm")
-    d.text((48, 104), desc, font=fd_, fill="white", anchor="lm")
+    g = BRILHO.resize((170, 170))
+    im.alpha_composite(com_alpha(g, 0.45), (ICX - 85, ICY - 85))
+    d.ellipse((ICX - ICR + 8, ICY - ICR + 8, ICX + ICR - 8, ICY + ICR - 8),
+              fill=(20, 24, 34, 255))
+    ic = _icone(tipo)
+    im.alpha_composite(ic, (ICX - 38, ICY - 38))
+    d.text((tx, 46), nome, font=fn, fill=LARANJA, anchor="lm")
+    d.text((tx, 104), desc, font=fd_, fill="white", anchor="lm")
+    return im
+
+def cartao_animado(c, t):
+    """Anel de 'processamento' girando em volta do icone e ponto de status piscando."""
+    im = c.copy()
+    d = ImageDraw.Draw(im)
+    box = (ICX - ICR, ICY - ICR, ICX + ICR, ICY + ICR)
+    a0 = (t * 220) % 360
+    for k in range(3):
+        d.arc(box, a0 + 120 * k, a0 + 120 * k + 70, fill=LARANJA + (255,), width=5)
+    b0 = (-t * 140) % 360
+    box2 = (ICX - ICR + 9, ICY - ICR + 9, ICX + ICR - 9, ICY + ICR - 9)
+    for k in range(2):
+        d.arc(box2, b0 + 180 * k, b0 + 180 * k + 40, fill=(255, 255, 255, 200), width=3)
+    if int(t * 3) % 2 == 0:
+        d.ellipse((ICX + 30, ICY - 50, ICX + 46, ICY - 34), fill=(60, 220, 110, 255),
+                  outline=(12, 14, 20, 255), width=2)
     return im
 
 def arte_pilula(nome):
@@ -115,7 +175,7 @@ def arte_brilho(tam=900):
 
 BRILHO = arte_brilho()
 LEG = [(mapa(a), mapa(b), arte_legenda(t)) for a, b, t in LEGENDAS]
-CART = [(mapa(a), mapa(b), arte_cartao(n, d)) for a, b, n, d in CARTOES]
+CART = [(mapa(a), mapa(b), arte_cartao(n, d, tp)) for a, b, n, d, tp in CARTOES]
 PIL = [arte_pilula(n) for n in (IA_CAMERAS, IA_USINAS, IA_ATENDIMENTO)]
 J0, J1, J2 = mapa(JARVIS_INI), mapa(JARVIS_NOME), mapa(JARVIS_FIM)
 TFINAL = (N_GANCHO + N_CORPO) / FPS
@@ -222,7 +282,7 @@ def quadro_corpo(t):
         if a <= t < b:
             k = ease((t - a) / 0.3) * (1 - ease((t - (b - 0.2)) / 0.2))
             y = 668 + int(45 * (1 - ease((t - a) / 0.3)))
-            im.alpha_composite(com_alpha(c, k), ((W - c.width) // 2, y))
+            im.alpha_composite(com_alpha(cartao_animado(c, t), k), ((W - c.width) // 2, y))
     for a, b, l in LEG:
         if a <= t < b:
             im.alpha_composite(l, (0, 872))       # texto entre y~895 e ~950
@@ -292,7 +352,7 @@ def main():
         sys.exit("ffmpeg falhou")
     tempos = {
         "gancho": [0, round(T0, 2)],
-        "cartoes": [[n, round(mapa(a), 2), round(mapa(b), 2)] for a, b, n, _ in CARTOES],
+        "cartoes": [[n, round(mapa(a), 2), round(mapa(b), 2)] for a, b, n, _, _ in CARTOES],
         "jarvis": [round(J0, 2), round(J1, 2), round(J2, 2)],
         "final": [round(TFINAL, 2), round(dur_total, 3)],
         "legendas": [[round(mapa(a), 2), round(mapa(b), 2), t] for a, b, t in LEGENDAS],
