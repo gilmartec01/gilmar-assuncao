@@ -18,7 +18,7 @@ SITE = "www.sunsafe.com.br"
 GANCHO = "Sua empresa já tem uma IA trabalhando?"
 
 SRC = "original/IMG_9531.mov"
-OUT = "comercial_30s_v6.mp4"
+OUT = "comercial_30s_v7.mp4"
 W, H, FPS = 1920, 1080, 30000 / 1001
 N_GANCHO, N_FINAL, N_TOTAL = 90, 120, 899          # quadros (899 = 29,997 s)
 N_CORPO = N_TOTAL - N_GANCHO - N_FINAL              # 689
@@ -194,6 +194,20 @@ PIL = [arte_pilula(n) for n in (IA_CAMERAS, IA_USINAS, IA_ATENDIMENTO)]
 J0, J1, J2 = mapa(JARVIS_INI), mapa(JARVIS_NOME), mapa(JARVIS_FIM)
 TFINAL = (N_GANCHO + N_CORPO) / FPS
 
+def _agenda_teclas(ini=0.50, fim=2.55):
+    """Digitacao pausada: cada toque revela 2 letras, com respiro entre palavras.
+    Devolve [(tempo, letras_reveladas)]; o som usa a mesma agenda."""
+    import random
+    r = random.Random(11); ev = []; n = 0; t = 0.0
+    for palavra in GANCHO.split(" "):
+        if n:
+            n += 1; t += 0.6            # espaco: respiro, sem som
+        for i in range(0, len(palavra), 2):
+            n += len(palavra[i:i + 2]); ev.append([t, n]); t += r.uniform(0.85, 1.15)
+    esc = (fim - ini) / ev[-1][0]
+    return [(ini + a * esc, b) for a, b in ev]
+TECLAS = _agenda_teclas()
+
 def quadro_gancho(t):
     im = Image.new("RGBA", (W, H), (9, 11, 16, 255))
     cx, cy = W // 2, 420
@@ -216,7 +230,7 @@ def quadro_gancho(t):
     d.ellipse((cx - r2, cy - r2, cx + r2, cy + r2), fill=(255, 214, 160, 255))
     # texto letra por letra
     f = font("Inter-Bold", 70)
-    n = int(max(0, min(len(GANCHO), (t - 0.45) / 1.75 * len(GANCHO))))
+    n = max([b for a, b in TECLAS if a <= t], default=0)
     x0 = W / 2 - d.textlength(GANCHO, font=f) / 2
     if n:
         d.text((x0, 740), GANCHO[:n], font=f, fill="white", anchor="lm")
@@ -360,21 +374,41 @@ def monta_audio():
     import wave, numpy as np
     sr = 48000; rng = np.random.default_rng(7)
     buf = np.zeros(int(sr * T0))
-    for n, ch in enumerate(GANCHO):
-        t = 0.45 + n * 1.75 / len(GANCHO) + rng.uniform(-0.006, 0.006)
-        m = int(0.045 * sr); x = np.arange(m) / sr
-        ruido = np.diff(rng.standard_normal(m + 1)) * np.exp(-x / 0.004)
-        corpo = np.sin(2 * np.pi * (150 if ch == " " else rng.uniform(210, 290)) * x) * np.exp(-x / 0.012)
-        tecla = (0.55 * ruido / np.abs(ruido).max() + 0.6 * corpo) * rng.uniform(0.75, 1.0)
-        i = int(t * sr); buf[i:i + m] += tecla[:len(buf) - i]
-    buf = (buf / np.abs(buf).max() * 0.5 * 32767).astype(np.int16)
+    def poe(sinal, t, g=1.0):
+        i = int(t * sr); m = min(len(sinal), len(buf) - i)
+        if m > 0: buf[i:i + m] += g * sinal[:m]
+    def tecla(forca=1.0):
+        """Tecla mecanica: estalo agudo curto + ressonancia da tecla + 'toc' grave."""
+        m = int(0.06 * sr); x = np.arange(m) / sr
+        estalo = np.diff(rng.standard_normal(m + 2), 2) * np.exp(-x / 0.0012)
+        estalo /= np.abs(estalo).max()
+        res = sum(a * np.sin(2 * np.pi * f * rng.uniform(0.92, 1.08) * x) * np.exp(-x / tau)
+                  for f, a, tau in ((1150, 0.5, 0.007), (2400, 0.35, 0.005), (3900, 0.25, 0.003)))
+        toc = 0.55 * np.sin(2 * np.pi * rng.uniform(280, 360) * x) * np.exp(-x / 0.016)
+        return forca * (0.9 * estalo + res + toc)
+    for t, _ in TECLAS:
+        f = rng.uniform(0.8, 1.0)
+        poe(tecla(f), t)                      # tecla descendo
+        poe(tecla(f), t + 0.075, 0.30)        # tecla subindo, mais fraca
+    # "ligando": tom que sobe enquanto o circulo acende
+    m = int(0.5 * sr); x = np.arange(m) / sr
+    fq = 180 * (900 / 180) ** (x / 0.5)
+    sobe = np.sin(2 * np.pi * np.cumsum(fq) / sr) * np.sin(np.pi * x / 0.5) ** 2
+    poe(sobe, 0.0, 0.45)
+    # confirmacao: duas notas curtas depois da ultima letra
+    for k, (f0, t0) in enumerate(((1047, 2.66), (1568, 2.78))):
+        m = int(0.22 * sr); x = np.arange(m) / sr
+        nota = (np.sin(2 * np.pi * f0 * x) + 0.3 * np.sin(2 * np.pi * 2 * f0 * x)) * np.exp(-x / 0.06)
+        nota[:96] *= np.linspace(0, 1, 96)
+        poe(nota, t0, 0.5)
+    buf = (buf / np.abs(buf).max() * 0.9 * 32767).astype(np.int16)
     with wave.open("work/teclas.wav", "w") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr)
         w.writeframes(np.repeat(buf, 2).tobytes())
     dur_total = N_TOTAL / FPS
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "work/corpo.wav", "-i", "work/teclas.wav",
                     "-filter_complex",
-                    f"[0:a]volume={ganho:.2f}dB,adelay={T0 * 1000:.1f}:all=1[c];[1:a]volume=-9dB[t];"
+                    f"[0:a]volume={ganho:.2f}dB,adelay={T0 * 1000:.1f}:all=1[c];[1:a]volume=-7dB[t];"
                     f"[c][t]amix=inputs=2:normalize=0:duration=longest,apad,atrim=0:{dur_total:.5f}[a]",
                     "-map", "[a]", "-c:a", "pcm_s24le", "work/mix.wav"], check=True)
     i2, pk2 = mede("work/mix.wav")

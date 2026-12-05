@@ -1,6 +1,6 @@
-# Comercial SunSafe 30 s (v6)
+# Comercial SunSafe 30 s (v7)
 
-Arquivo: `comercial_30s_v6.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não foi alterado; a cópia de trabalho fica em `original/` (fora do Git).
+Arquivo: `comercial_30s_v7.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não foi alterado; a cópia de trabalho fica em `original/` (fora do Git).
 
 ## Formato conferido no arquivo final
 
@@ -15,7 +15,7 @@ Arquivo: `comercial_30s_v6.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não
 
 | Tempo no comercial | O que aparece |
 |---|---|
-| 0,00–3,00 | Gancho: círculo laranja pulsando e "Sua empresa já tem uma IA trabalhando?" letra por letra, com som de teclado sintetizado (uma batida por letra) |
+| 0,00–3,00 | Gancho: círculo laranja pulsando e "Sua empresa já tem uma IA trabalhando?" digitada de forma pausada (18 toques, 2 letras por toque, respiro entre palavras), com tom de "ligando" no início, som de tecla mecânica sintetizado e duas notas de confirmação no fim |
 | 3,00–25,99 | Vídeo com a fala (sem legenda, a pedido). Até 20,3 s a imagem foi clareada (curva de tons médios); a tela do Jarvis ficou como no original |
 | 6,65–9,90 | Sexta-Feira (câmeras): o rosto nasce do "bonequinho" vermelho do telão, cresce à direita, o scanner passa e ele some |
 | 11,99–14,00 | Karen (usinas): nasce do bonequinho laranja e cresce à esquerda |
