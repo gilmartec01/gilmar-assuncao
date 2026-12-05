@@ -1,6 +1,6 @@
-# Comercial SunSafe 30 s (v4)
+# Comercial SunSafe 30 s (v5)
 
-Arquivo: `comercial_30s_v4.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não foi alterado; a cópia de trabalho fica em `original/` (fora do Git).
+Arquivo: `comercial_30s_v5.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não foi alterado; a cópia de trabalho fica em `original/` (fora do Git).
 
 ## Formato conferido no arquivo final
 
@@ -20,7 +20,7 @@ Arquivo: `comercial_30s_v4.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não
 | 7,45–9,90 | Sexta-Feira (câmeras): o rosto nasce do "bonequinho" vermelho do telão, cresce à direita, o scanner passa e ele some |
 | 11,99–14,00 | Karen (usinas): nasce do bonequinho laranja e cresce à esquerda |
 | 15,05–18,65 | Aurora (atendimento): nasce do bonequinho azul e cresce à direita |
-| 18,83–22,35 | Sexta-Feira, Karen e Aurora ligadas por linhas laranjas; "JARVIS" entra em 20,56, junto com a fala |
+| 18,83–22,35 | Diagrama abaixo do rosto: Sexta-Feira (esquerda), Aurora (direita) e Karen (embaixo) ligadas por linhas laranjas ao Jarvis, que entra no centro em 20,56, junto com a fala. Sem texto |
 | 25,99–30,00 | Tela final branca: logo SunSafe, WhatsApp (17) 99140-4040 e www.sunsafe.com.br |
 
 As fotos das IAs estão em `midia/`. A moldura e o scanner são desenhados por `holograma.py`.
@@ -47,7 +47,7 @@ Legendas, já corrigidas: "E se a inteligência artificial / pudesse ajudar voc�
 1. **Animação dos rostos**: conferi em quadros parados; assista para ver o movimento de entrada, o scanner e a saída.
 2. **Aurora**: no tamanho final ela ainda cobre boa parte do bonequinho azul, mas agora nasce dele.
 3. **Sem legenda**: desligada a pedido. Para religar, `LEGENDAS_ON = True` em `editar.py`.
-4. **Jarvis**: ainda no formato antigo (diagrama com os três nomes sobre o vídeo escurecido); falta definir.
+4. **Jarvis**: diagrama novo com as quatro fotos, abaixo do seu rosto; confira no vídeo se cobre as mãos em algum momento.
 5. **Sem trilha**: o gancho (3 s) e a tela final (4 s) estão em silêncio.
 6. **Cortes de pausa**: seis cortes secos na imagem.
 7. **Com a emissora**: confirmar -23 LUFS, 899 quadros (29,997 s) ou 900, progressivo ou entrelaçado, MP4/H.264, e os nomes "Jarvis" e "Sexta-Feira" (personagens da Marvel).

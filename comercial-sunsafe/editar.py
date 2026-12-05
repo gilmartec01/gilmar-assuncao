@@ -18,7 +18,7 @@ SITE = "www.sunsafe.com.br"
 GANCHO = "Sua empresa já tem uma IA trabalhando?"
 
 SRC = "original/IMG_9531.mov"
-OUT = "comercial_30s_v4.mp4"
+OUT = "comercial_30s_v5.mp4"
 W, H, FPS = 1920, 1080, 30000 / 1001
 N_GANCHO, N_FINAL, N_TOTAL = 90, 120, 899          # quadros (899 = 29,997 s)
 N_CORPO = N_TOTAL - N_GANCHO - N_FINAL              # 689
@@ -252,38 +252,41 @@ def quadro_final(t):
         im.alpha_composite(com_alpha(lay, k2))
     return im
 
+# Diagrama do Jarvis: tudo abaixo do rosto do apresentador, sem texto.
+JARVIS_FOTO = ("midia/jarvis.png", (0.51, 0.38), 0.36)
+JARVIS_POS, JARVIS_TAM = (960, 610), 310
+SATELITES = [  # (indice em RETRATOS, centro, tamanho)
+    (0, (430, 610), 230), (1, (960, 868), 200), (2, (1490, 610), 230)]
+_JFOTO = Image.open(JARVIS_FOTO[0])
+
 def desenha_jarvis(im, t):
-    k = ease((t - J0) / 0.3) * (1 - ease((t - (J2 - 0.2)) / 0.2))
-    if k <= 0:
+    sai = 1 - ease((t - (J2 - 0.3)) / 0.3)
+    if sai <= 0:
         return
-    lay = Image.new("RGBA", (W, H), (5, 7, 12, 165))
-    d = ImageDraw.Draw(lay, "RGBA")
-    cx, cy, rr = W // 2, 560, 140
-    xs, ytop = (430, 960, 1490), 215
-    prog = ease((t - J0 - 0.2) / max(0.3, (J1 - J0 - 0.3)))
-    for x, p in zip(xs, PIL):
-        y0 = ytop + p.height // 2
-        dx, dy = cx - x, cy - y0
-        dist = math.hypot(dx, dy)
-        fim = (dist - rr - 6) / dist
-        x1, y1 = x + dx * fim * prog, y0 + dy * fim * prog
-        d.line((x, y0, x1, y1), fill=LARANJA + (255,), width=6)
-        d.ellipse((x1 - 9, y1 - 9, x1 + 9, y1 + 9), fill=LARANJA + (255,))
-    for x, p in zip(xs, PIL):
-        lay.alpha_composite(p, (x - p.width // 2, ytop - p.height // 2))
-    kj = ease((t - J1) / 0.3)
-    if kj > 0:
-        pulso = 1 + 0.04 * math.sin(2 * math.pi * 1.5 * (t - J1))
-        g = int(620 * kj * pulso)
-        lay.alpha_composite(com_alpha(BRILHO.resize((g, g)), 0.8),
-                            (cx - g // 2, cy - g // 2))
-        r = rr * (0.6 + 0.4 * kj) * pulso
-        d = ImageDraw.Draw(lay, "RGBA")
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(12, 14, 20, 255),
-                  outline=LARANJA + (255,), width=8)
-        d.text((cx, cy), "JARVIS", font=font("Inter-Black", int(56 * (0.6 + 0.4 * kj))),
-               fill=LARANJA + (255,), anchor="mm")
-    im.alpha_composite(com_alpha(lay, k))
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    jx, jy = JARVIS_POS
+    prog = ease((t - J0 - 0.35) / max(0.3, (J1 - J0 - 0.45)))
+    for n, (i, (x, y), tam) in enumerate(SATELITES):
+        if prog > 0:
+            x1, y1 = x + (jx - x) * prog, y + (jy - y) * prog
+            d.line((x, y, x1, y1), fill=LARANJA + (255,), width=6)
+            d.ellipse((x1 - 9, y1 - 9, x1 + 9, y1 + 9), fill=LARANJA + (255,))
+    lay = Image.alpha_composite(lay.filter(ImageFilter.GaussianBlur(7)), lay)
+    for n, (i, (x, y), tam) in enumerate(SATELITES):
+        k = ease((t - J0 - 0.12 * n) / 0.35)
+        if k > 0.02:
+            _, _, foto, c, z, _, _ = RETR[i]
+            tm = max(8, int(tam * (0.2 + 0.8 * k)))
+            e = holograma.emblema_retrato(foto, tam, t=t - J0, centro=c, zoom=z).resize((tm, tm), Image.LANCZOS)
+            lay.alpha_composite(com_alpha(e, k), (x - tm // 2, y - tm // 2))
+    kj = ease((t - J1) / 0.4)
+    if kj > 0.02:
+        tm = max(8, int(JARVIS_TAM * (0.2 + 0.8 * kj)))
+        e = holograma.emblema_retrato(_JFOTO, JARVIS_TAM, t=t - J1 + 0.6, centro=JARVIS_FOTO[1],
+                                      zoom=JARVIS_FOTO[2]).resize((tm, tm), Image.LANCZOS)
+        lay.alpha_composite(com_alpha(e, kj), (jx - tm // 2, jy - tm // 2))
+    im.alpha_composite(com_alpha(lay, sai))
 
 def desenha_retrato(im, t, a, b, foto, c, z, org, dst):
     """O rosto nasce pequeno no 'bonequinho' do telao, cresce ate o destino,
@@ -391,4 +394,7 @@ def main():
     print(json.dumps(tempos, ensure_ascii=False))
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1:      # teste: python3 editar.py <tempo> -> work/overlay.png
+        quadro(int(float(sys.argv[1]) * FPS)).save("work/overlay.png")
+    else:
+        main()
