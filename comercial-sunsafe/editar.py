@@ -18,7 +18,7 @@ SITE = "www.sunsafe.com.br"
 GANCHO = "Sua empresa já tem uma IA trabalhando?"
 
 SRC = "original/IMG_9531.mov"
-OUT = "comercial_30s_v5.mp4"
+OUT = "comercial_30s_v6.mp4"
 W, H, FPS = 1920, 1080, 30000 / 1001
 N_GANCHO, N_FINAL, N_TOTAL = 90, 120, 899          # quadros (899 = 29,997 s)
 N_CORPO = N_TOTAL - N_GANCHO - N_FINAL              # 689
@@ -51,11 +51,14 @@ CARTOES = [
 # Retratos das IAs: (inicio, fim no original, foto, rosto (x,y), zoom,
 #                    origem = "bonequinho" no telao, destino = centro final)
 RETRATOS = [
-    (5.40, 7.85, "midia/sexta_feira.png", (0.51, 0.40), 0.35, (1100, 300), (1478, 640)),
+    (4.20, 7.85, "midia/sexta_feira.png", (0.51, 0.40), 0.35, (1100, 300), (1478, 640)),
     (10.24, 12.55, "midia/karen.png", (0.52, 0.33), 0.30, (800, 290), (442, 650)),
     (13.60, 17.20, "midia/aurora.png", (0.56, 0.42), 0.37, (1645, 615), (1478, 640)),
 ]
 TAM_RETRATO = 500
+# Clareamento do trecho antes da tela do Jarvis (o telao troca em 19,1667 s do original)
+T_TROCA_JARVIS = 19.1667
+CLAREAR = "curves=all='0/0 0.30/0.42 0.65/0.78 1/1'"
 JARVIS_INI, JARVIS_NOME, JARVIS_FIM = 17.68, 19.66, 21.80
 
 FD = "/usr/share/fonts/opentype/inter/"
@@ -353,25 +356,55 @@ def monta_audio():
     ganho = -23.0 - i
     print(f"audio do corpo: {i} LUFS, pico {pk} dBTP -> ganho {ganho:+.2f} dB "
           f"(pico final {pk + ganho:.1f} dBTP)")
-    lim = ",alimiter=limit=0.794:level=false" if pk + ganho > -2.0 else ""
-    return f"volume={ganho:.2f}dB{lim}"
+    # som de teclado no gancho, uma batida por letra
+    import wave, numpy as np
+    sr = 48000; rng = np.random.default_rng(7)
+    buf = np.zeros(int(sr * T0))
+    for n, ch in enumerate(GANCHO):
+        t = 0.45 + n * 1.75 / len(GANCHO) + rng.uniform(-0.006, 0.006)
+        m = int(0.045 * sr); x = np.arange(m) / sr
+        ruido = np.diff(rng.standard_normal(m + 1)) * np.exp(-x / 0.004)
+        corpo = np.sin(2 * np.pi * (150 if ch == " " else rng.uniform(210, 290)) * x) * np.exp(-x / 0.012)
+        tecla = (0.55 * ruido / np.abs(ruido).max() + 0.6 * corpo) * rng.uniform(0.75, 1.0)
+        i = int(t * sr); buf[i:i + m] += tecla[:len(buf) - i]
+    buf = (buf / np.abs(buf).max() * 0.5 * 32767).astype(np.int16)
+    with wave.open("work/teclas.wav", "w") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes(np.repeat(buf, 2).tobytes())
+    dur_total = N_TOTAL / FPS
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "work/corpo.wav", "-i", "work/teclas.wav",
+                    "-filter_complex",
+                    f"[0:a]volume={ganho:.2f}dB,adelay={T0 * 1000:.1f}:all=1[c];[1:a]volume=-9dB[t];"
+                    f"[c][t]amix=inputs=2:normalize=0:duration=longest,apad,atrim=0:{dur_total:.5f}[a]",
+                    "-map", "[a]", "-c:a", "pcm_s24le", "work/mix.wav"], check=True)
+    i2, pk2 = mede("work/mix.wav")
+    g2 = -23.0 - i2
+    print(f"mix final: {i2} LUFS, pico {pk2} dBTP -> ajuste {g2:+.2f} dB")
+    return f"volume={g2:.2f}dB"
 
 # ---------------------------------------------------------------- render
 def main():
     ganho = monta_audio()
-    vs = "".join(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS[v{i}];" for i, (a, b) in enumerate(KEEP))
-    vs += "".join(f"[v{i}]" for i in range(len(KEEP)))
+    vk = []
+    for a, b in KEEP:
+        if a < T_TROCA_JARVIS < b:
+            vk += [(a, T_TROCA_JARVIS, True), (T_TROCA_JARVIS, b, False)]
+        else:
+            vk.append((a, b, b <= T_TROCA_JARVIS))
+    vs = "".join(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS{',' + CLAREAR if c else ''}[v{i}];"
+                 for i, (a, b, c) in enumerate(vk))
+    vs += "".join(f"[v{i}]" for i in range(len(vk)))
     dur_total = N_TOTAL / FPS
     # Se o original fosse vertical, aqui entraria o fundo desfocado; ele e 1920x1080.
-    fc = (vs + f"concat=n={len(KEEP)}:v=1:a=0,fps=30000/1001,scale={W}:{H},setsar=1,"
+    fc = (vs + f"concat=n={len(vk)}:v=1:a=0,fps=30000/1001,scale={W}:{H},setsar=1,"
           f"trim=end_frame={N_CORPO},setpts=PTS-STARTPTS,"
           f"tpad=start={N_GANCHO}:stop={N_FINAL}:color=black,format=yuv420p[base];"
           f"[1:v]format=rgba[ov];[base][ov]overlay=0:0:format=auto,"
           f"trim=end_frame={N_TOTAL},format=yuv420p[v];"
-          f"[2:a]{ganho},adelay={T0 * 1000:.1f}:all=1,apad,atrim=0:{dur_total:.5f}[a]")
+          f"[2:a]{ganho},atrim=0:{dur_total:.5f}[a]")
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", SRC,
            "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", "30000/1001", "-i", "-",
-           "-i", "work/corpo.wav", "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+           "-i", "work/mix.wav", "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
            "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high",
            "-level", "4.1", "-pix_fmt", "yuv420p", "-g", "15", "-bf", "2",
            "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
