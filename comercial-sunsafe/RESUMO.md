@@ -1,6 +1,6 @@
-# Comercial SunSafe 30 s (v7)
+# Comercial SunSafe 30 s (v8)
 
-Arquivo: `comercial_30s_v7.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não foi alterado; a cópia de trabalho fica em `original/` (fora do Git).
+Arquivo: `comercial_30s_v8.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não foi alterado; a cópia de trabalho fica em `original/` (fora do Git).
 
 ## Formato conferido no arquivo final
 
@@ -9,7 +9,7 @@ Arquivo: `comercial_30s_v7.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não
 | Vídeo | 1920x1080, 29,97 fps, progressivo, H.264 High, cerca de 18,6 Mbps, BT.709 |
 | Áudio | AAC 48 kHz estéreo, 320 kbps |
 | Duração | 899 quadros = 29,997 s |
-| Loudness | -23,0 LUFS integrado, pico -5,6 dBTP |
+| Loudness | -23,0 LUFS integrado, pico -5,2 dBTP |
 
 ## Tempos de cada parte
 
@@ -21,7 +21,7 @@ Arquivo: `comercial_30s_v7.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não
 | 11,99–14,00 | Karen (usinas): nasce do bonequinho laranja e cresce à esquerda |
 | 15,05–18,65 | Aurora (atendimento): nasce do bonequinho azul e cresce à direita |
 | 18,83–22,35 | Diagrama abaixo do rosto: Sexta-Feira (esquerda), Aurora (direita) e Karen (embaixo) ligadas por linhas laranjas ao Jarvis, que entra no centro em 20,56, junto com a fala. Sem texto |
-| 25,99–30,00 | Tela final branca: logo SunSafe, WhatsApp (17) 99140-4040 e www.sunsafe.com.br |
+| 25,99–30,00 | Tela final branca: logo SunSafe, WhatsApp (17) 99140-4040 e www.sunsafe.com.br. A música de fundo do próprio vídeo continua (12 dB mais alta), com o último compasso repetido para completar os 4 s, e some no fim |
 
 As fotos das IAs estão em `midia/`. A moldura e o scanner são desenhados por `holograma.py`.
 
@@ -48,7 +48,7 @@ Legendas, já corrigidas: "E se a inteligência artificial / pudesse ajudar voc�
 2. **Aurora**: no tamanho final ela ainda cobre boa parte do bonequinho azul, mas agora nasce dele.
 3. **Sem legenda**: desligada a pedido. Para religar, `LEGENDAS_ON = True` em `editar.py`.
 4. **Jarvis**: diagrama novo com as quatro fotos, abaixo do seu rosto; confira no vídeo se cobre as mãos em algum momento.
-5. **Som**: o gancho tem som de teclado (não ouvi, só medi o nível: pico -14,7 dB); a tela final (4 s) segue em silêncio.
+5. **Som**: escute o teclado do gancho e a música da tela final. A música é a do fundo do seu vídeo, amplificada e com 1 compasso repetido; confira se a emenda (por volta de 28,6 s) soa natural e se a emissora aceita essa música (direitos autorais).
 9. **Clareamento**: confira o tom de pele e se o telão não ficou lavado.
 6. **Cortes de pausa**: seis cortes secos na imagem.
 7. **Com a emissora**: confirmar -23 LUFS, 899 quadros (29,997 s) ou 900, progressivo ou entrelaçado, MP4/H.264, e os nomes "Jarvis" e "Sexta-Feira" (personagens da Marvel).

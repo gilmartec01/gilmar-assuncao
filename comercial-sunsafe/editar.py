@@ -18,7 +18,7 @@ SITE = "www.sunsafe.com.br"
 GANCHO = "Sua empresa já tem uma IA trabalhando?"
 
 SRC = "original/IMG_9531.mov"
-OUT = "comercial_30s_v7.mp4"
+OUT = "comercial_30s_v8.mp4"
 W, H, FPS = 1920, 1080, 30000 / 1001
 N_GANCHO, N_FINAL, N_TOTAL = 90, 120, 899          # quadros (899 = 29,997 s)
 N_CORPO = N_TOTAL - N_GANCHO - N_FINAL              # 689
@@ -347,18 +347,40 @@ def quadro(n):
     return quadro_corpo(t)
 
 # ---------------------------------------------------------------- audio
+def monta_cauda():
+    """Musica para a tela final: a musica de fundo do proprio video continua depois da
+    ultima fala (25,45-28,10 s do original) e o ultimo compasso (4 tempos de 0,57 s) e
+    repetido para completar 4 s. Sobe 12 dB e some no fim."""
+    import wave, numpy as np
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", SRC, "-ar", "48000", "-ac", "2",
+                    "-c:a", "pcm_s16le", "work/orig48.wav"], check=True)
+    w = wave.open("work/orig48.wav"); sr = 48000
+    a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64).reshape(-1, 2)
+    ini, fim, comp = KEEP[-1][1], 28.10, 4 * 0.57
+    A = a[int(ini * sr):int(fim * sr)]; B = a[int((fim - comp) * sr):int(fim * sr)]
+    x = int(0.04 * sr); r = np.linspace(0, 1, x)[:, None]
+    A2 = A.copy(); A2[-x:] = A[-x:] * (1 - r) + a[int((fim - comp) * sr) - x:int((fim - comp) * sr)] * r
+    c = np.concatenate([A2, B])[:int(4.03 * sr)]
+    t = np.arange(len(c)) / sr
+    ganho = 10 ** (12 * np.clip(t / 0.35, 0, 1) / 20) * np.clip((4.0 - t) / 1.1, 0, 1)
+    c = np.clip(c * ganho[:, None], -32767, 32767).astype(np.int16)
+    with wave.open("work/cauda.wav", "w") as o:
+        o.setnchannels(2); o.setsampwidth(2); o.setframerate(sr); o.writeframes(c.tobytes())
+
 def monta_audio():
+    monta_cauda()
     partes, nomes = [], []
     for i, (a, b) in enumerate(KEEP):
         dur = b - a
-        fo = 0.15 if i == len(KEEP) - 1 else 0.008
-        partes.append(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,"
-                      f"afade=t=in:d=0.008,afade=t=out:st={dur - fo:.3f}:d={fo}[a{i}]")
+        fo = 0.008
+        sai = "" if i == len(KEEP) - 1 else f",afade=t=out:st={dur - fo:.3f}:d={fo}"
+        partes.append(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,aresample=48000,"
+                      f"afade=t=in:d=0.008{sai}[a{i}]")
         nomes.append(f"[a{i}]")
     fc = ";".join(partes) + ";" + "".join(nomes) + \
-        f"concat=n={len(KEEP)}:v=0:a=1,aresample=48000[a]"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", SRC, "-filter_complex", fc,
-                    "-map", "[a]", "-ac", "2", "-c:a", "pcm_s24le", "work/corpo.wav"], check=True)
+        f"[1:a]concat=n={len(KEEP) + 1}:v=0:a=1[a]"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", SRC, "-i", "work/cauda.wav",
+                    "-filter_complex", fc, "-map", "[a]", "-ac", "2", "-c:a", "pcm_s24le", "work/corpo.wav"], check=True)
     def mede(arq, extra=""):
         r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", arq, "-af",
                             extra + "ebur128=peak=true", "-f", "null", "-"],
