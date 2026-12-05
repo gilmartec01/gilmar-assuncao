@@ -6,17 +6,19 @@ Entrada: original/IMG_9531.mov (nunca alterado)  Saida: comercial_30s_v1.mp4
 """
 import json, math, re, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import holograma
 
 # ---------------------------------------------------------------- textos
 IA_CAMERAS = "Sexta-Feira"
-IA_USINAS = "Aurora"
-IA_ATENDIMENTO = "Call Center"      # como e dito no video; trocar se houver apelido
+IA_USINAS = "Karen"
+IA_ATENDIMENTO = "Aurora"
+LEGENDAS_ON = False                 # legenda queimada ligada/desligada
 WHATSAPP = "(17) 99140-4040"
 SITE = "www.sunsafe.com.br"
 GANCHO = "Sua empresa já tem uma IA trabalhando?"
 
 SRC = "original/IMG_9531.mov"
-OUT = "comercial_30s_v3.mp4"
+OUT = "comercial_30s_v4.mp4"
 W, H, FPS = 1920, 1080, 30000 / 1001
 N_GANCHO, N_FINAL, N_TOTAL = 90, 120, 899          # quadros (899 = 29,997 s)
 N_CORPO = N_TOTAL - N_GANCHO - N_FINAL              # 689
@@ -34,7 +36,7 @@ LEGENDAS = [
     (5.34, 7.58, "Essa aqui cuida de toda a parte de câmeras"),
     (7.58, 9.78, "da empresa e nos avisa quando uma para."),
     (10.20, 12.22, "Essa cuida das usinas fotovoltaicas,"),
-    (12.58, 15.00, f"e a queridinha, a nossa {IA_ATENDIMENTO},"),
+    (12.58, 15.00, "e a queridinha, a nossa Call Center,"),
     (15.38, 17.27, "que cuida de todo o atendimento humano."),
     (17.64, 19.20, "Tudo isso conectado por um cara só:"),
     (19.62, 20.55, "o nosso Jarvis."),
@@ -46,6 +48,14 @@ CARTOES = [
     (10.24, 12.50, IA_USINAS, "acompanha a geração das usinas solares", "solar"),
     (12.75, 17.25, IA_ATENDIMENTO, "atende seus clientes a qualquer hora", "fone"),
 ]
+# Retratos das IAs: (inicio, fim no original, foto, rosto (x,y), zoom,
+#                    origem = "bonequinho" no telao, destino = centro final)
+RETRATOS = [
+    (5.40, 7.85, "midia/sexta_feira.png", (0.51, 0.40), 0.35, (1100, 300), (1478, 640)),
+    (10.24, 12.55, "midia/karen.png", (0.52, 0.33), 0.30, (800, 290), (442, 650)),
+    (13.60, 17.20, "midia/aurora.png", (0.56, 0.42), 0.37, (1645, 615), (1478, 640)),
+]
+TAM_RETRATO = 500
 JARVIS_INI, JARVIS_NOME, JARVIS_FIM = 17.68, 19.66, 21.80
 
 FD = "/usr/share/fonts/opentype/inter/"
@@ -176,6 +186,7 @@ def arte_brilho(tam=900):
 BRILHO = arte_brilho()
 LEG = [(mapa(a), mapa(b), arte_legenda(t)) for a, b, t in LEGENDAS]
 CART = [(mapa(a), mapa(b), arte_cartao(n, d, tp)) for a, b, n, d, tp in CARTOES]
+RETR = [(mapa(a), mapa(b), Image.open(f), c, z, o, d) for a, b, f, c, z, o, d in RETRATOS]
 PIL = [arte_pilula(n) for n in (IA_CAMERAS, IA_USINAS, IA_ATENDIMENTO)]
 J0, J1, J2 = mapa(JARVIS_INI), mapa(JARVIS_NOME), mapa(JARVIS_FIM)
 TFINAL = (N_GANCHO + N_CORPO) / FPS
@@ -274,15 +285,34 @@ def desenha_jarvis(im, t):
                fill=LARANJA + (255,), anchor="mm")
     im.alpha_composite(com_alpha(lay, k))
 
+def desenha_retrato(im, t, a, b, foto, c, z, org, dst):
+    """O rosto nasce pequeno no 'bonequinho' do telao, cresce ate o destino,
+    o scanner passa e ele encolhe de volta."""
+    k = ease((t - a) / 0.5) * (1 - ease((t - (b - 0.35)) / 0.35))
+    if k <= 0.02:
+        return
+    e = holograma.emblema_retrato(foto, TAM_RETRATO, t=t - a, centro=c, zoom=z)
+    cx = org[0] + (dst[0] - org[0]) * k
+    cy = org[1] + (dst[1] - org[1]) * k
+    tam = max(8, int(TAM_RETRATO * (0.10 + 0.90 * k)))
+    # linha de ligacao ate o bonequinho
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.line((org[0], org[1], cx, cy), fill=LARANJA + (230,), width=5)
+    d.ellipse((org[0] - 10, org[1] - 10, org[0] + 10, org[1] + 10), fill=LARANJA + (255,))
+    im.alpha_composite(Image.alpha_composite(lay.filter(ImageFilter.GaussianBlur(6)), lay))
+    e = e.resize((tam, tam), Image.LANCZOS)
+    im.alpha_composite(com_alpha(e, min(1.0, k * 2.5)), (int(cx - tam / 2), int(cy - tam / 2)))
+
 def quadro_corpo(t):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     if J0 <= t < J2:
         desenha_jarvis(im, t)
-    for a, b, c in CART:
+    for a, b, foto, c, z, org, dst in RETR:
         if a <= t < b:
-            k = ease((t - a) / 0.3) * (1 - ease((t - (b - 0.2)) / 0.2))
-            y = 668 + int(45 * (1 - ease((t - a) / 0.3)))
-            im.alpha_composite(com_alpha(cartao_animado(c, t), k), ((W - c.width) // 2, y))
+            desenha_retrato(im, t, a, b, foto, c, z, org, dst)
+    if not LEGENDAS_ON:
+        return im
     for a, b, l in LEG:
         if a <= t < b:
             im.alpha_composite(l, (0, 872))       # texto entre y~895 e ~950
@@ -352,7 +382,7 @@ def main():
         sys.exit("ffmpeg falhou")
     tempos = {
         "gancho": [0, round(T0, 2)],
-        "cartoes": [[n, round(mapa(a), 2), round(mapa(b), 2)] for a, b, n, _, _ in CARTOES],
+        "retratos": [[f, round(mapa(a), 2), round(mapa(b), 2)] for a, b, f, *_ in RETRATOS],
         "jarvis": [round(J0, 2), round(J1, 2), round(J2, 2)],
         "final": [round(TFINAL, 2), round(dur_total, 3)],
         "legendas": [[round(mapa(a), 2), round(mapa(b), 2), t] for a, b, t in LEGENDAS],
