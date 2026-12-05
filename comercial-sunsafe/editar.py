@@ -11,12 +11,12 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 IA_CAMERAS = "Sexta-Feira"
 IA_USINAS = "Aurora"
 IA_ATENDIMENTO = "Call Center"      # como e dito no video; trocar se houver apelido
-WHATSAPP = "[NÚMERO]"
-SITE = "[SITE]"
+WHATSAPP = "(17) 99140-4040"
+SITE = "www.sunsafe.com.br"
 GANCHO = "Sua empresa já tem uma IA trabalhando?"
 
 SRC = "original/IMG_9531.mov"
-OUT = "comercial_30s_v1.mp4"
+OUT = "comercial_30s_v2.mp4"
 W, H, FPS = 1920, 1080, 30000 / 1001
 N_GANCHO, N_FINAL, N_TOTAL = 90, 120, 899          # quadros (899 = 29,997 s)
 N_CORPO = N_TOTAL - N_GANCHO - N_FINAL              # 689

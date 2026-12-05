@@ -1,6 +1,6 @@
-# Comercial SunSafe 30 s (v1)
+# Comercial SunSafe 30 s (v2)
 
-Arquivo: `comercial_30s_v1.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não foi alterado; a cópia de trabalho fica em `original/` (fora do Git).
+Arquivo: `comercial_30s_v2.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não foi alterado; a cópia de trabalho fica em `original/` (fora do Git).
 
 ## Formato conferido no arquivo final
 
@@ -21,7 +21,7 @@ Arquivo: `comercial_30s_v1.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não
 | 11,99–13,97 | Cartão "Aurora: acompanha a geração das usinas solares" |
 | 14,20–18,70 | Cartão "Call Center: atende seus clientes a qualquer hora" |
 | 18,83–22,35 | Os três nomes ligados por linhas laranjas; "JARVIS" entra em 20,56, junto com a fala |
-| 25,99–30,00 | Tela final branca: logo SunSafe, WhatsApp e site |
+| 25,99–30,00 | Tela final branca: logo SunSafe, WhatsApp (17) 99140-4040 e www.sunsafe.com.br |
 
 ## Fala (Whisper, tempos no original) e cortes
 
@@ -42,7 +42,7 @@ Legendas, já corrigidas: "E se a inteligência artificial / pudesse ajudar voc�
 
 ## O que você precisa conferir
 
-1. **WhatsApp e site**: a tela final está com `[NÚMERO]` e `[SITE]`. Não dá para veicular assim.
+1. **WhatsApp e site**: a v2 mostra (17) 99140-4040 e www.sunsafe.com.br. Confira se o número e o endereço estão certos na tela.
 2. **Nome da IA do atendimento**: usei "Call Center", que é o que o Whisper ouviu em "a nossa ...". Se o apelido for outro, me diga.
 3. **"Usinas fotovoltaicas"**: nesse trecho o Whisper entendeu errado; a legenda segue o texto que você mandou.
 4. **Sem trilha**: o gancho (3 s) e a tela final (4 s) estão em silêncio. Vale pôr uma trilha ou um efeito sonoro; não adicionei nada por conta própria.
