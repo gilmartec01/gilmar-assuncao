@@ -78,3 +78,55 @@ if __name__ == "__main__":
     ImageDraw.Draw(base).text((960, 922), "Essa aqui cuida de toda a parte de câmeras", font=f, fill="white",
                               anchor="mm", stroke_width=6, stroke_fill="black")
     base.convert("RGB").save("previas/proposta_sexta_feira.png")
+
+
+def emblema_retrato(foto, tam=500, t=0.0, centro=(0.51, 0.40), zoom=0.35):
+    """Retrato da IA em circulo, dentro da moldura de HUD (sem texto).
+    centro = posicao do rosto na foto (fracao); zoom = raio do recorte (fracao da largura)."""
+    S = tam * 2; c = S / 2; k = S / 920
+    L = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    def arc(r, a0, a1, cor, w): d.arc((c - r, c - r, c + r, c + r), a0, a1, fill=cor + (255,), width=max(1, int(w * k)))
+    R = 430 * k
+    for i in range(72):
+        a = i * 5 + t * 12
+        r0 = R - (26 if i % 6 == 0 else 12) * k
+        d.line(_polar(c, r0, a) + _polar(c, R, a), fill=LAR + (255 if i % 6 == 0 else 150,), width=int(4 * k))
+    arc(R + 2 * k, 0, 360, LAR, 3)
+    for j in range(3): arc(388 * k, t * 40 + j * 120, t * 40 + j * 120 + 80, LAR, 14)
+    for j in range(4): arc(358 * k, -t * 65 + j * 90, -t * 65 + j * 90 + 30, CIANO, 6)
+    rp = 335 * k
+    d.ellipse((c - rp - 6 * k, c - rp - 6 * k, c + rp + 6 * k, c + rp + 6 * k), outline=QUENTE + (255,), width=int(8 * k))
+    m, q = 20 * k, 90 * k
+    for sx, sy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        x = m if sx == 0 else S - m; y = m if sy == 0 else S - m
+        d.line((x, y, x + (q if sx == 0 else -q), y), fill=CIANO + (255,), width=int(6 * k))
+        d.line((x, y, x, y + (q if sy == 0 else -q)), fill=CIANO + (255,), width=int(6 * k))
+    glow = L.filter(ImageFilter.GaussianBlur(22 * k)); glow2 = L.filter(ImageFilter.GaussianBlur(60 * k))
+    fundo = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(fundo).ellipse((c - 440 * k, c - 440 * k, c + 440 * k, c + 440 * k), fill=(6, 8, 14, 190))
+    fundo = fundo.filter(ImageFilter.GaussianBlur(10 * k))
+    # retrato recortado em circulo
+    fw, fh = foto.size; r = zoom * fw; cx, cy = centro[0] * fw, centro[1] * fh
+    rec = foto.convert("RGBA").crop((int(cx - r), int(cy - r), int(cx + r), int(cy + r))).resize((int(2 * rp), int(2 * rp)), Image.LANCZOS)
+    # linhas de varredura leves + faixa de scanner que desce pelo rosto
+    n = rec.size[0]; ov = Image.new("RGBA", rec.size, (0, 0, 0, 0)); do = ImageDraw.Draw(ov)
+    for y in range(0, n, 10): do.line((0, y, n, y), fill=(0, 0, 0, 34), width=3)
+    ys = int((t * 0.45 % 1.0) * n)
+    for i in range(60):
+        do.line((0, ys - i * 2, n, ys - i * 2), fill=LAR + (int(95 * (1 - i / 60) ** 2),), width=2)
+    do.line((0, ys, n, ys), fill=QUENTE + (230,), width=4)
+    rec = Image.alpha_composite(rec, ov)
+    mask = Image.new("L", rec.size, 0); ImageDraw.Draw(mask).ellipse((0, 0, n - 1, n - 1), fill=255)
+    out = fundo
+    for g in (glow2, glow): out = Image.alpha_composite(out, g)
+    out.paste(rec, (int(c - rp), int(c - rp)), mask)
+    for g in (glow, L): out = Image.alpha_composite(out, g)
+    return out.resize((tam, tam), Image.LANCZOS)
+
+if __name__ == "__main__":
+    base = Image.open("work/src7.png").convert("RGBA")
+    e = emblema_retrato(Image.open("midia/sexta_feira.png"), 520, t=0.6)
+    base.alpha_composite(e, (195, 355))
+    ImageDraw.Draw(base).text((960, 922), "Essa aqui cuida de toda a parte de câmeras", font=f, fill="white",
+                              anchor="mm", stroke_width=6, stroke_fill="black")
+    base.convert("RGB").save("previas/proposta_sexta_feira_foto.png")
