@@ -1,15 +1,17 @@
-# Comercial SunSafe 30 s (v8)
+# Comercial SunSafe 30 s (final Globo DAI)
 
-Arquivo: `comercial_30s_v8.mp4` (cerca de 70 MB). O original `IMG_9531.mov` não foi alterado; a cópia de trabalho fica em `original/` (fora do Git).
+Arquivo: `SUNSAFE_30s_GloboDAI_1920x1080.mp4` (83 MB). O original `IMG_9531.mov` não foi alterado; a cópia de trabalho fica em `original/` (fora do Git).
 
-## Formato conferido no arquivo final
+## Formato conferido no arquivo final (padrão Globo DAI)
 
-| Item | Valor |
-|---|---|
-| Vídeo | 1920x1080, 29,97 fps, progressivo, H.264 High, cerca de 18,6 Mbps, BT.709 |
-| Áudio | AAC 48 kHz estéreo, 320 kbps |
-| Duração | 899 quadros = 29,997 s |
-| Loudness | -23,0 LUFS integrado, pico -5,2 dBTP |
+| Item | Pedido pela Globo DAI | Arquivo final |
+|---|---|---|
+| Secundagem | 30 s | 30,000 s exatos (900 quadros) |
+| Dimensões | 1920x1080 | 1920x1080, progressivo |
+| Formato | .mp4 | MP4, H.264 High, cerca de 22 Mbps |
+| Claquete | sem | sem claquete: começa direto no gancho e termina na tela final |
+| Áudio | não especificado | AAC 48 kHz estéreo, -23,0 LUFS, pico -5,2 dBTP |
+| Quadros por segundo | não especificado | 30 fps (o original foi gravado em 30 fps; a 29,97 fps não dá para fechar 30,0 s exatos) |
 
 ## Tempos de cada parte
 

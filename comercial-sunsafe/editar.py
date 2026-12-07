@@ -18,9 +18,11 @@ SITE = "www.sunsafe.com.br"
 GANCHO = "Sua empresa já tem uma IA trabalhando?"
 
 SRC = "original/IMG_9531.mov"
-OUT = "comercial_30s_v8.mp4"
-W, H, FPS = 1920, 1080, 30000 / 1001
-N_GANCHO, N_FINAL, N_TOTAL = 90, 120, 899          # quadros (899 = 29,997 s)
+OUT = "SUNSAFE_30s_GloboDAI_1920x1080.mp4"
+# Globo DAI: 30 s exatos -> 30 fps (900 quadros = 30,000 s; a 29,97 fps nao fecha em 30,0)
+FPS_STR = "30"
+W, H, FPS = 1920, 1080, 30.0
+N_GANCHO, N_FINAL, N_TOTAL = 90, 120, 900          # quadros (900 = 30,000 s)
 N_CORPO = N_TOTAL - N_GANCHO - N_FINAL              # 689
 LARANJA = (242, 140, 40)
 SAFE = 0.10
@@ -452,14 +454,14 @@ def main():
     vs += "".join(f"[v{i}]" for i in range(len(vk)))
     dur_total = N_TOTAL / FPS
     # Se o original fosse vertical, aqui entraria o fundo desfocado; ele e 1920x1080.
-    fc = (vs + f"concat=n={len(vk)}:v=1:a=0,fps=30000/1001,scale={W}:{H},setsar=1,"
+    fc = (vs + f"concat=n={len(vk)}:v=1:a=0,fps={FPS_STR},scale={W}:{H},setsar=1,"
           f"trim=end_frame={N_CORPO},setpts=PTS-STARTPTS,"
           f"tpad=start={N_GANCHO}:stop={N_FINAL}:color=black,format=yuv420p[base];"
           f"[1:v]format=rgba[ov];[base][ov]overlay=0:0:format=auto,"
           f"trim=end_frame={N_TOTAL},format=yuv420p[v];"
           f"[2:a]{ganho},atrim=0:{dur_total:.5f}[a]")
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", SRC,
-           "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", "30000/1001", "-i", "-",
+           "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", FPS_STR, "-i", "-",
            "-i", "work/mix.wav", "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
            "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high",
            "-level", "4.1", "-pix_fmt", "yuv420p", "-g", "15", "-bf", "2",
