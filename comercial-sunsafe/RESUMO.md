@@ -53,7 +53,7 @@ Legendas, já corrigidas: "E se a inteligência artificial / pudesse ajudar voc�
 5. **Som**: escute o teclado do gancho e a música da tela final. A música é a do fundo do seu vídeo, amplificada e com 1 compasso repetido; confira se a emenda (por volta de 28,6 s) soa natural e se a emissora aceita essa música (direitos autorais).
 9. **Clareamento**: confira o tom de pele e se o telão não ficou lavado.
 6. **Cortes de pausa**: seis cortes secos na imagem.
-7. **Com a emissora**: confirmar -23 LUFS, 899 quadros (29,997 s) ou 900, progressivo ou entrelaçado, MP4/H.264, e os nomes "Jarvis" e "Sexta-Feira" (personagens da Marvel).
+7. **Com a emissora**: o arquivo segue as 4 exigências da Globo DAI. Se pedirem algo além (29,97 fps, loudness diferente de -23 LUFS, limite de tamanho), é só ajustar e gerar de novo. Confirme também se há restrição aos nomes "Jarvis" e "Sexta-Feira" (personagens da Marvel).
 8. **Drive**: voltar o `IMG_9531.mov` para "Restrito".
 
 ## Prévias
