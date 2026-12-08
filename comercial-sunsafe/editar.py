@@ -18,7 +18,9 @@ SITE = "www.sunsafe.com.br"
 GANCHO = "Sua empresa já tem uma IA trabalhando?"
 
 SRC = "original/IMG_9531.mov"
-OUT = "SUNSAFE_30s_GloboDAI_1920x1080.mp4"
+import os
+TELAO = os.environ.get("MODO") == "telao"   # MODO=telao python3 editar.py -> versao para telao
+OUT = "SUNSAFE_30s_TELAO_1920x1080.mp4" if TELAO else "SUNSAFE_30s_GloboDAI_1920x1080.mp4"
 # Globo DAI: 30 s exatos -> 30 fps (900 quadros = 30,000 s; a 29,97 fps nao fecha em 30,0)
 FPS_STR = "30"
 W, H, FPS = 1920, 1080, 30.0
@@ -58,6 +60,9 @@ RETRATOS = [
     (13.60, 17.20, "midia/aurora.png", (0.56, 0.42), 0.37, (1645, 615), (1478, 640)),
 ]
 TAM_RETRATO = 500
+if TELAO:   # sobe os retratos para nao encostar na legenda
+    RETRATOS = [(a, b, f, c, z, o, (d[0], 560)) for a, b, f, c, z, o, d in RETRATOS]
+    TAM_RETRATO = 460
 # Clareamento do trecho antes da tela do Jarvis (o telao troca em 19,1667 s do original)
 T_TROCA_JARVIS = 19.1667
 CLAREAR = "curves=all='0/0 0.30/0.42 0.65/0.78 1/1'"
@@ -191,6 +196,8 @@ def arte_brilho(tam=900):
 BRILHO = arte_brilho()
 LEG = [(mapa(a), mapa(b), arte_legenda(t)) for a, b, t in LEGENDAS]
 CART = [(mapa(a), mapa(b), arte_cartao(n, d, tp)) for a, b, n, d, tp in CARTOES]
+import legenda_telao
+LEG_TELAO = legenda_telao.Legenda(legenda_telao.tempos_palavras(), mapa, W, H, y_centro=900) if TELAO else None
 RETR = [(mapa(a), mapa(b), Image.open(f), c, z, o, d) for a, b, f, c, z, o, d in RETRATOS]
 PIL = [arte_pilula(n) for n in (IA_CAMERAS, IA_USINAS, IA_ATENDIMENTO)]
 J0, J1, J2 = mapa(JARVIS_INI), mapa(JARVIS_NOME), mapa(JARVIS_FIM)
@@ -276,6 +283,9 @@ JARVIS_FOTO = ("midia/jarvis.png", (0.51, 0.38), 0.36)
 JARVIS_POS, JARVIS_TAM = (960, 610), 310
 SATELITES = [  # (indice em RETRATOS, centro, tamanho)
     (0, (430, 610), 230), (1, (960, 868), 200), (2, (1490, 610), 230)]
+if TELAO:
+    JARVIS_POS, JARVIS_TAM = (960, 570), 250
+    SATELITES = [(0, (420, 570), 210), (1, (960, 758), 140), (2, (1500, 570), 210)]
 _JFOTO = Image.open(JARVIS_FOTO[0])
 
 def desenha_jarvis(im, t):
@@ -333,6 +343,9 @@ def quadro_corpo(t):
     for a, b, foto, c, z, org, dst in RETR:
         if a <= t < b:
             desenha_retrato(im, t, a, b, foto, c, z, org, dst)
+    if TELAO:
+        LEG_TELAO.desenha(im, t)
+        return im
     if not LEGENDAS_ON:
         return im
     for a, b, l in LEG:

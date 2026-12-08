@@ -63,3 +63,13 @@ Em `previas/`: gancho, Sexta-Feira, Jarvis, tela final, Karen e Aurora, além do
 ## Para refazer
 
 Edite os textos no topo de `editar.py` (nomes, WhatsApp, site) e rode `python3 editar.py` dentro desta pasta, com o original em `original/IMG_9531.mov`. Leva cerca de 3 minutos.
+
+## Versão para telão (sem áudio)
+
+Arquivo: `SUNSAFE_30s_TELAO_1920x1080.mp4` (30,000 s, 1920x1080, 30 fps). Gerado com `MODO=telao python3 editar.py`.
+
+- **Legenda animada** (`legenda_telao.py`): frases curtas de 2 a 5 palavras, em caixa alta, fonte Inter Black de até 92 px, sobre uma faixa escura translúcida, dentro da área segura.
+- **Acompanha a fala**: a frase inteira aparece de uma vez, para dar tempo de ler; cada palavra "pula" e acende no instante em que é falada (tempos do Whisper), com um sublinhado na palavra atual e uma barra laranja de progresso da frase.
+- **Destaques em laranja com brilho**: inteligência artificial, processos, câmeras, avisa, usinas fotovoltaicas, queridinha, atendimento humano, conectado, Jarvis, empresa. **DESTRAVAR** e **IA** saem maiores e com brilho mais forte.
+- Os retratos das IAs e o diagrama do Jarvis sobem um pouco nessa versão, para não encostar na legenda.
+- O áudio continua no arquivo, mas o vídeo foi pensado para funcionar sem som.
